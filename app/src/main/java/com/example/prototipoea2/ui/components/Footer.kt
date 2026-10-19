@@ -9,16 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun Footer(
-    copyrightText: String =
-        "© 2026 App de Héroes. Todos los derechos reservados",
-    backGroundColor: Color = Color(0xFF0B0B0B),
-    textColor: Color = Color.White
+    backGroundColor: Color = Color(0xFF0B0B0B)
 ) {
     Box(
         modifier = Modifier
@@ -28,10 +23,9 @@ fun Footer(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = copyrightText,
-            color = textColor,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold
+            text = "Gestión de Servicios",
+            color = Color.White
         )
     }
 }
+

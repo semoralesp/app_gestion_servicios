@@ -53,12 +53,19 @@ class RegisterViewModel : ViewModel() {
                     errorMessage = "El correo ya está registrado."
                 )
             } else {
+                val password = state.rut
+                    .replace(".", "")
+                    .replace("-", "")
+                    .trim()
+                    .plus(state.nombre.trim().first().uppercaseChar())
+
                 val newUser = UsuarioEntity(
                     rut = state.rut,
                     telefono = state.telefono,
                     nombre = state.nombre,
                     apellidos = state.apellidos,
-                    email = state.email
+                    email = state.email,
+                    password = password
                 )
                 db.usuarioDao().registerUser(newUser)
                 uiState = uiState.copy(errorMessage = null)

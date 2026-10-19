@@ -9,7 +9,8 @@ import com.example.prototipoea2.data.local.entity.UsuarioEntity
 
 @Database(
     entities = [UsuarioEntity::class],
-    version = 1
+    version = 1,
+    exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun usuarioDao(): UsuarioDao

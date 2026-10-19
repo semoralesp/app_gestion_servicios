@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -31,6 +33,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel()
 ) {
     val state = viewModel.uiState
+    val context = LocalContext.current
 
     Scaffold(
         topBar = { Header("INICIAR SESIÓN") },
@@ -76,10 +79,23 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (viewModel.errorMessage != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = viewModel.errorMessage!!,
+                    color = Color.Red,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { viewModel.onLoginClick() },
+                onClick = {
+                    viewModel.onLoginClick(context) {
+                        onNavigateToProfile()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Ingresar")
@@ -92,15 +108,6 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Crear cuenta")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = onNavigateToProfile,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Ver mi perfil")
             }
         }
     }

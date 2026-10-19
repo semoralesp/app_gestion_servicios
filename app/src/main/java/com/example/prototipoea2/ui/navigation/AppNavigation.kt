@@ -31,7 +31,15 @@ fun AppNavigation() {
             )
         }
         composable(Routes.REGISTER) {
-            RegisterScreen()
+            RegisterScreen(
+                onNavigateToLogin = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.LOGIN) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
         composable(Routes.PROFILE) {
             ProfileScreen(

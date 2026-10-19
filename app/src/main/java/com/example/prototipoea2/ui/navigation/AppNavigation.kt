@@ -5,14 +5,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.prototipoea2.ui.screen.LoginScreen
+import com.example.prototipoea2.ui.screen.ProfileScreen
 import com.example.prototipoea2.ui.screen.RegisterScreen
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val PROFILE = "profile"
 }
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
     NavHost(
         navController = navController,
         startDestination = Routes.LOGIN
@@ -21,11 +24,17 @@ fun AppNavigation() {
             LoginScreen(
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Routes.PROFILE)
                 }
             )
         }
         composable(Routes.REGISTER) {
-            RegisterScreen(
+            RegisterScreen()
+        }
+        composable(Routes.PROFILE) {
+            ProfileScreen(
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.LOGIN) {

@@ -7,18 +7,14 @@ import androidx.lifecycle.ViewModel
 import com.example.prototipoea2.model.LoginModel
 
 class LoginViewModel : ViewModel() {
-
     var uiState by mutableStateOf(LoginModel())
         private set
-
     fun onEmailChanged(email: String) {
         uiState = uiState.copy(email = email)
     }
-
     fun onPasswordChanged(password: String) {
         uiState = uiState.copy(password = password)
     }
-
     fun onLoginClick() {
         val email = uiState.email
         val password = uiState.password

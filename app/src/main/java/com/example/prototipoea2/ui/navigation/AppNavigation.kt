@@ -1,5 +1,6 @@
 package com.example.prototipoea2.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,7 +13,7 @@ object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val PROFILE = "profile/{email}"
-    const val GestionTrabajo="gestion trabajo"
+    const val GestionTrabajo="gestion_trabajo/{email}"
 
 }
 @Composable
@@ -57,14 +58,18 @@ fun AppNavigation() {
                     }
                 },
                 onNavigateToGestionTrabajo = {
-                    navController.navigate(Routes.GestionTrabajo)
+                    navController.navigate(Routes.GestionTrabajo.replace("{email}", Uri.encode(email)))
                 }
 
 
             )
         }
-        composable(Routes.GestionTrabajo) {
-            GestionTrabajoScreen()
+        composable(Routes.GestionTrabajo) {backStackEntry ->
+            val emailEmpleado = backStackEntry.arguments?.getString("email").orEmpty()
+            GestionTrabajoScreen(
+                emailEmpleado = emailEmpleado,
+                onRegresarPerfil = {navController.popBackStack()}
+            )
         }
     }
 }

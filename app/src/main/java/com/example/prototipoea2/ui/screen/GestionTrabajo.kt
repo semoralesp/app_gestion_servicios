@@ -20,7 +20,10 @@ import com.example.prototipoea2.ui.viewmodel.TrabajoViewModel
 import androidx.compose.material3.Button
 
 @Composable
-fun GestionTrabajoScreen(trabajoViewModel: TrabajoViewModel = viewModel()){
+fun GestionTrabajoScreen(
+    emailEmpleado: String,
+    onRegresarPerfil:() -> Unit,
+    trabajoViewModel: TrabajoViewModel = viewModel()){
     val state = trabajoViewModel.uiState
 
     Scaffold(
@@ -66,6 +69,12 @@ fun GestionTrabajoScreen(trabajoViewModel: TrabajoViewModel = viewModel()){
                 modifier = Modifier.fillMaxWidth()
                 ){
                 Text("Ingresar trabajo")
+            }
+            Button(
+                onClick = onRegresarPerfil,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Regresar al perfil")
             }
 
         }

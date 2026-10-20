@@ -10,7 +10,7 @@ import com.example.prototipoea2.ui.screen.RegisterScreen
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
-    const val PROFILE = "profile"
+    const val PROFILE = "profile/{email}"
 }
 @Composable
 fun AppNavigation() {
@@ -25,8 +25,8 @@ fun AppNavigation() {
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER)
                 },
-                onNavigateToProfile = {
-                    navController.navigate(Routes.PROFILE)
+                onNavigateToProfile = { email ->
+                    navController.navigate("profile/$email")
                 }
             )
         }
@@ -41,8 +41,11 @@ fun AppNavigation() {
                 }
             )
         }
-        composable(Routes.PROFILE) {
+        composable(Routes.PROFILE) { backStackEntry ->
+            val email = backStackEntry.arguments?.getString("email").orEmpty()
+
             ProfileScreen(
+                email = email,
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.LOGIN) {

@@ -29,7 +29,7 @@ import com.example.prototipoea2.ui.viewmodel.LoginViewModel
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
-    onNavigateToProfile: () -> Unit,
+    onNavigateToProfile: (String) -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state = viewModel.uiState
@@ -92,8 +92,8 @@ fun LoginScreen(
 
             Button(
                 onClick = {
-                    viewModel.onLoginClick(context) {
-                        onNavigateToProfile()
+                    viewModel.onLoginClick(context) { user ->
+                        onNavigateToProfile(user.email)
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

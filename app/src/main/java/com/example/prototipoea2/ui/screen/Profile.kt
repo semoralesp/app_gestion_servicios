@@ -15,18 +15,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.prototipoea2.ui.components.Footer
 import com.example.prototipoea2.ui.components.Header
 import com.example.prototipoea2.ui.viewmodel.ProfileViewModel
+import androidx.compose.ui.platform.LocalContext
 @Composable
 fun ProfileScreen(
+    email: String,
     onNavigateToLogin: () -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
+    val context = LocalContext.current
+
+    LaunchedEffect(email) {
+        viewModel.loadProfile(context, email)
+    }
 
     Scaffold(
         topBar = {

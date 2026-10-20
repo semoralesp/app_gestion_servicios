@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.model.LoginModel
+import com.example.prototipoea2.data.local.entity.UsuarioEntity
 import kotlinx.coroutines.launch
 
 class LoginViewModel : ViewModel() {
@@ -23,7 +24,7 @@ class LoginViewModel : ViewModel() {
         uiState = uiState.copy(password = password)
         errorMessage = null
     }
-    fun onLoginClick(context: Context, onSuccess: () -> Unit) {
+    fun onLoginClick(context: Context, onSuccess: (UsuarioEntity) -> Unit) {
         val email = uiState.email
         val password = uiState.password
 
@@ -37,7 +38,7 @@ class LoginViewModel : ViewModel() {
 
             if (user != null && user.password == password) {
                 errorMessage = null
-                onSuccess()
+                onSuccess(user)
             } else {
                 errorMessage = "Correo o contraseña incorrectos."
             }

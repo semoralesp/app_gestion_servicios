@@ -15,23 +15,43 @@ class RegisterViewModel : ViewModel() {
     var uiState by mutableStateOf(RegisterModel())
         private set
     fun onRutChanged(rut: String) {
-        uiState = uiState.copy(rut = rut, errorMessage = null)
+        uiState = uiState.copy(
+            rut = rut,
+            errorMessage = null
+        )
     }
     fun onTelefonoChanged(telefono: String) {
-        uiState = uiState.copy(telefono = telefono, errorMessage = null)
+        uiState = uiState.copy(
+            telefono = telefono,
+            errorMessage = null
+        )
     }
     fun onNombreChanged(nombre: String) {
-        uiState = uiState.copy(nombre = nombre, errorMessage = null)
+        uiState = uiState.copy(
+            nombre = nombre,
+            errorMessage = null
+        )
     }
     fun onApellidosChanged(apellidos: String) {
-        uiState = uiState.copy(apellidos = apellidos, errorMessage = null)
+        uiState = uiState.copy(
+            apellidos = apellidos,
+            errorMessage = null
+        )
     }
     fun onEmailChanged(email: String) {
-        uiState = uiState.copy(email = email, errorMessage = null)
+        uiState = uiState.copy(
+            email = email,
+            errorMessage = null,
+            emailError = false
+        )
     }
     fun onRegisterClick(context: Context, onSuccess: () -> Unit) {
         val state = uiState
 
+        uiState = uiState.copy(
+            hasTriedRegister = true,
+            emailError = false
+        )
         if (
             state.rut.isBlank() ||
             state.telefono.isBlank() ||
@@ -44,13 +64,21 @@ class RegisterViewModel : ViewModel() {
             )
             return
         }
+        if (!state.email.trim().endsWith("@electromechanic.cl", ignoreCase = true)) {
+            uiState = uiState.copy(
+                errorMessage = "El correo debe pertenecer a @electromechanic.cl.",
+                emailError = true
+            )
+            return
+        }
         viewModelScope.launch {
             val db = AppDatabase.getDatabase(context)
             val existingUser = db.usuarioDao().getUserByEmail(state.email)
 
             if (existingUser != null) {
                 uiState = uiState.copy(
-                    errorMessage = "El correo ya está registrado."
+                    errorMessage = "El correo ya está registrado.",
+                    emailError = true
                 )
             } else {
                 val password = state.rut
@@ -68,7 +96,10 @@ class RegisterViewModel : ViewModel() {
                     password = password
                 )
                 db.usuarioDao().registerUser(newUser)
-                uiState = uiState.copy(errorMessage = null)
+                uiState = uiState.copy(
+                    errorMessage = null,
+                    emailError = false
+                )
                 onSuccess()
             }
         }

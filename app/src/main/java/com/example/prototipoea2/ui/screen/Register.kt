@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +63,16 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text
                 ),
+                isError = state.hasTriedRegister && state.rut.isBlank(),
+                trailingIcon = {
+                    if (state.hasTriedRegister && state.rut.isBlank()) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "RUT obligatorio",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -73,6 +86,16 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Phone
                 ),
+                isError = state.hasTriedRegister && state.telefono.isBlank(),
+                trailingIcon = {
+                    if (state.hasTriedRegister && state.telefono.isBlank()) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "Teléfono obligatorio",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -86,6 +109,16 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text
                 ),
+                isError = state.hasTriedRegister && state.nombre.isBlank(),
+                trailingIcon = {
+                    if (state.hasTriedRegister && state.nombre.isBlank()) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "Nombre obligatorio",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -99,6 +132,16 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text
                 ),
+                isError = state.hasTriedRegister && state.apellidos.isBlank(),
+                trailingIcon = {
+                    if (state.hasTriedRegister && state.apellidos.isBlank()) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "Apellidos obligatorios",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -112,6 +155,19 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
                 ),
+                isError = (state.hasTriedRegister && state.email.isBlank()) ||
+                        state.emailError,
+                trailingIcon = {
+                    if ((state.hasTriedRegister && state.email.isBlank()) ||
+                        state.emailError
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "Correo electrónico incorrecto",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 

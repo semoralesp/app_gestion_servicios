@@ -6,5 +6,7 @@ data class RegisterModel(
     val nombre: String = "",
     val apellidos: String = "",
     val email: String = "",
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val hasTriedRegister: Boolean = false,
+    val emailError: Boolean = false
 )

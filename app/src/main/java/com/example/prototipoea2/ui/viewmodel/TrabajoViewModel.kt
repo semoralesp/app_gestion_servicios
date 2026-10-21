@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import com.example.prototipoea2.model.TrabajoModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
+import com.example.prototipoea2.data.database.AppDatabase
+import com.example.prototipoea2.data.local.entity.TrabajoEntity
+import kotlinx.coroutines.launch
 
 class TrabajoViewModel: ViewModel() {
     var uiState by mutableStateOf(TrabajoModel())
@@ -29,18 +33,41 @@ class TrabajoViewModel: ViewModel() {
             fotoTrabajo= fotoTrabajo
         )
     }
-    fun onRegistrarTrabajoClick(){
-        if (uiState.nombreTrabajo.isBlank() ||
-            uiState.descripcion.isBlank()){
+    fun onRegistrarTrabajoClick(emailEmpleado: String, context: Context){
+        val nombre = uiState.nombreTrabajo.trim()
+        val descripcion = uiState.descripcion.trim()
+
+
+        if (nombre.isBlank()|| descripcion.isBlank()){
             uiState = uiState.copy(
-                errorNombre = uiState.nombreTrabajo.isBlank(),
-                errorDescripcion = uiState.descripcion.isBlank()
+                errorNombre = nombre.isBlank(),
+                errorDescripcion = descripcion.isBlank(),
+                mensaje = "Complete los campos obligatorios"
             )
-        } else{
-            uiState = uiState.copy(
-                errorNombre = false,
-                errorDescripcion = false
-            )
+            return
+        }
+        uiState = uiState.copy(
+            errorNombre = false,
+            errorDescripcion = false,
+            mensaje = null
+        )
+        viewModelScope.launch {
+            try {
+                AppDatabase.getDatabase(context)
+                    .trabajoDao()
+                    .registrarTrabajo(
+                        TrabajoEntity(
+                            nombreTrabajo = nombre,
+                            descripcion = descripcion,
+                            emailEmpleado = emailEmpleado,
+                            fotoTrabajo = uiState.fotoTrabajo
+                        )
+                    )
+                uiState=uiState.copy(mensaje = "Trabajo registrado!")
+
+            }catch (e: Exception){
+                uiState= uiState.copy( mensaje = "No se pudo registrar el trabajo")
+            }
         }
 
     }

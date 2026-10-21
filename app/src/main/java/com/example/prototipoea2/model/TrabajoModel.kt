@@ -5,6 +5,7 @@ data class TrabajoModel(
     val descripcion: String="",
     val fotoTrabajo: String?=null,
     val errorNombre: Boolean= false,
-    val errorDescripcion: Boolean= false
+    val errorDescripcion: Boolean= false,
+    val mensaje: String? = null
 
 )

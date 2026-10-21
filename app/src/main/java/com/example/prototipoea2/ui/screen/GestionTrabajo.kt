@@ -18,6 +18,7 @@ import com.example.prototipoea2.ui.components.Footer
 import com.example.prototipoea2.ui.components.Header
 import com.example.prototipoea2.ui.viewmodel.TrabajoViewModel
 import androidx.compose.material3.Button
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun GestionTrabajoScreen(
@@ -25,6 +26,7 @@ fun GestionTrabajoScreen(
     onRegresarPerfil:() -> Unit,
     trabajoViewModel: TrabajoViewModel = viewModel()){
     val state = trabajoViewModel.uiState
+    val context = LocalContext.current
 
     Scaffold(
         topBar = { Header("Registre su trabajo") },
@@ -65,11 +67,16 @@ fun GestionTrabajoScreen(
             )
 
             Button(
-                onClick = {trabajoViewModel.onRegistrarTrabajoClick()},
+                onClick = {trabajoViewModel.onRegistrarTrabajoClick(
+                    context=context,
+                    emailEmpleado = emailEmpleado
+                )},
                 modifier = Modifier.fillMaxWidth()
                 ){
-                Text("Ingresar trabajo")
+                Text("Ingresar trabajo")  }
+            state.mensaje?.let { mensaje -> Text(text = mensaje)
             }
+
             Button(
                 onClick = onRegresarPerfil,
                 modifier = Modifier.fillMaxWidth()

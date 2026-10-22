@@ -19,6 +19,18 @@ import com.example.prototipoea2.ui.components.Header
 import com.example.prototipoea2.ui.viewmodel.TrabajoViewModel
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalContext
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import java.io.File
+import java.io.FileOutputStream
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @Composable
 fun GestionTrabajoScreen(
@@ -27,7 +39,24 @@ fun GestionTrabajoScreen(
     trabajoViewModel: TrabajoViewModel = viewModel()){
     val state = trabajoViewModel.uiState
     val context = LocalContext.current
-
+    var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val launcherCamara = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        if (bitmap != null) {
+            try { val archivo = File(
+                context.filesDir,
+                "foto_trabajo_${System.currentTimeMillis()}.jpg")
+                FileOutputStream(archivo).use { salida ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 90, salida)
+                }
+                fotoBitmap = bitmap
+                trabajoViewModel.onFotoTrabajo(archivo.absolutePath)
+            } catch (e: Exception) {
+                trabajoViewModel.onFotoTrabajo(null)
+            }
+        }
+    }
     Scaffold(
         topBar = { Header("Registre su trabajo") },
         bottomBar = { Footer() }
@@ -65,6 +94,20 @@ fun GestionTrabajoScreen(
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2
             )
+            Button(
+                onClick = {
+                    launcherCamara.launch(null) },
+                modifier = Modifier.fillMaxWidth()
+            ){ Text("Tomar fotografía")
+            }
+            fotoBitmap?.let { bitmap ->
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Foto del trabajo",
+                    modifier = Modifier.fillMaxWidth(),
+                    contentScale = ContentScale.Fit
+                )
+            }
 
             Button(
                 onClick = {trabajoViewModel.onRegistrarTrabajoClick(

@@ -30,6 +30,7 @@ fun ProfileScreen(
     email: String,
     onNavigateToLogin: () -> Unit,
     onNavigateToGestionTrabajo:() -> Unit,
+    onNavigateToHorario: ()-> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
@@ -127,6 +128,11 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Gestionar Trabajos")
+            }
+            Button(
+                onClick = onNavigateToHorario,
+                modifier = Modifier.fillMaxWidth()) {
+                Text(text = "Registrar entrada")
             }
         }
     }

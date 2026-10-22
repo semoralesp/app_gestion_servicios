@@ -9,11 +9,14 @@ import com.example.prototipoea2.ui.screen.GestionTrabajoScreen
 import com.example.prototipoea2.ui.screen.LoginScreen
 import com.example.prototipoea2.ui.screen.ProfileScreen
 import com.example.prototipoea2.ui.screen.RegisterScreen
+import com.example.prototipoea2.ui.screen.GestionHorarioScreen
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val PROFILE = "profile/{email}"
     const val GestionTrabajo="gestion_trabajo/{email}"
+    const val Horario = "Ingreso_horario/{email}"
+
 
 }
 @Composable
@@ -59,7 +62,13 @@ fun AppNavigation() {
                 },
                 onNavigateToGestionTrabajo = {
                     navController.navigate(Routes.GestionTrabajo.replace("{email}", Uri.encode(email)))
+                },
+                onNavigateToHorario = {
+                    navController.navigate(Routes.Horario.replace(
+                        "{email}", Uri.encode(email)
+                    ))
                 }
+
 
 
             )
@@ -69,6 +78,15 @@ fun AppNavigation() {
             GestionTrabajoScreen(
                 emailEmpleado = emailEmpleado,
                 onRegresarPerfil = {navController.popBackStack()}
+            )
+        }
+        composable(Routes.Horario) { backStackEntry ->
+            val emailEmpleado =
+                backStackEntry.arguments?.getString("email").orEmpty()
+            GestionHorarioScreen(
+                emailEmpleado = emailEmpleado,
+                onRegresarPerfil = { navController.popBackStack()
+                }
             )
         }
     }

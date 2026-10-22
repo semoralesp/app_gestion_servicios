@@ -4,16 +4,22 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.prototipoea2.data.local.dao.HorarioDao
+import com.example.prototipoea2.data.local.dao.TrabajoDao
 import com.example.prototipoea2.data.local.dao.UsuarioDao
+import com.example.prototipoea2.data.local.entity.HorarioEntity
+import com.example.prototipoea2.data.local.entity.TrabajoEntity
 import com.example.prototipoea2.data.local.entity.UsuarioEntity
 
 @Database(
-    entities = [UsuarioEntity::class],
+    entities = [UsuarioEntity::class, TrabajoEntity::class, HorarioEntity::class],
     version = 1,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun usuarioDao(): UsuarioDao
+    abstract fun trabajoDao(): TrabajoDao
+    abstract fun horarioDao(): HorarioDao
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
@@ -23,7 +29,8 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "usuarios_database"
-                ).build()
+                )
+                    .build()
                 INSTANCE = instance
                 instance
             }

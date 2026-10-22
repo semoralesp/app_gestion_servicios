@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 fun ProfileScreen(
     email: String,
     onNavigateToLogin: () -> Unit,
+    onNavigateToGestionTrabajo:() -> Unit,
+    onNavigateToHorario: ()-> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
@@ -48,6 +52,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.Top
         ) {
@@ -114,6 +119,20 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Volver al inicio de sesión")
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = onNavigateToGestionTrabajo,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Gestionar Trabajos")
+            }
+            Button(
+                onClick = onNavigateToHorario,
+                modifier = Modifier.fillMaxWidth()) {
+                Text(text = "Registrar entrada")
             }
         }
     }

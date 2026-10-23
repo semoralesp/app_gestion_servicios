@@ -31,6 +31,7 @@ fun ProfileScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToGestionTrabajo:() -> Unit,
     onNavigateToHorario: ()-> Unit,
+    onNavigateToGastoAlmuerzo: ()-> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
@@ -129,10 +130,19 @@ fun ProfileScreen(
             ) {
                 Text("Gestionar Trabajos")
             }
+            Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onNavigateToHorario,
                 modifier = Modifier.fillMaxWidth()) {
                 Text(text = "Registrar entrada")
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = onNavigateToGastoAlmuerzo,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Gestos de Almuerzo")
             }
         }
     }

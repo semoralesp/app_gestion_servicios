@@ -7,5 +7,4 @@ data class TrabajoModel(
     val errorNombre: Boolean= false,
     val errorDescripcion: Boolean= false,
     val mensaje: String? = null
-
 )

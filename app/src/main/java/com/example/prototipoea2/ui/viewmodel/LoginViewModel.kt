@@ -1,15 +1,16 @@
 package com.example.prototipoea2.ui.viewmodel
 
-import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.prototipoea2.data.database.AppDatabase
-import com.example.prototipoea2.data.local.entity.UsuarioEntity
+import com.example.prototipoea2.data.api.RetrofitCliente
 import com.example.prototipoea2.model.LoginModel
+import com.example.prototipoea2.model.LoginRespuestaModel
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 class LoginViewModel : ViewModel() {
     var uiState by mutableStateOf(LoginModel())
@@ -30,9 +31,10 @@ class LoginViewModel : ViewModel() {
         )
         errorMessage = null
     }
-    fun onLoginClick(context: Context, onSuccess: (UsuarioEntity) -> Unit) {
-        val email = uiState.email
+    fun onLoginClick(onSuccess: (LoginRespuestaModel) -> Unit) {
+        val email = uiState.email.trim()
         val password = uiState.password
+        RetrofitCliente.borrarAutorizacionAdmin()
 
         uiState = uiState.copy(
             hasTriedLogin = true,
@@ -47,24 +49,33 @@ class LoginViewModel : ViewModel() {
             errorMessage = "Ingresa correo y contraseña."
             return
         }
-        if (!email.trim().endsWith("@electromechanic.cl", ignoreCase = true)) {
+        if (!email.endsWith("@electromechanic.cl", ignoreCase = true)) {
             uiState = uiState.copy(emailError = true)
             errorMessage = "Debes ingresar un correo @electromechanic.cl."
             return
         }
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            val user = db.usuarioDao().getUserByEmail(email)
-
-            if (user != null && user.password == password) {
-                errorMessage = null
-                onSuccess(user)
-            } else {
-                uiState = uiState.copy(
-                    emailError = true,
-                    passwordError = true
+            try {
+                val respuesta = RetrofitCliente.loginApi.iniciarSesion(
+                    LoginModel(email, password)
                 )
-                errorMessage = "Correo o contraseña incorrectos."
+                if (respuesta.admin) {
+                    RetrofitCliente.guardarAutorizacionAdmin(email, password)
+                }
+                errorMessage = null
+                onSuccess(respuesta)
+            } catch (e: HttpException) {
+                if (e.code() == 401) {
+                    uiState = uiState.copy(
+                        emailError = true,
+                        passwordError = true
+                    )
+                    errorMessage = "Correo o contraseña incorrectos."
+                } else {
+                    errorMessage = "Error del servidor: ${e.code()}"
+                }
+            } catch (e: IOException) {
+                errorMessage = "Error de conexión: ${e.message}"
             }
         }
     }

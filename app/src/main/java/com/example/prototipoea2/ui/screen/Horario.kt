@@ -1,0 +1,77 @@
+package com.example.prototipoea2.ui.screen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.prototipoea2.ui.components.TarjetaFormulario
+import com.example.prototipoea2.ui.viewmodel.HorarioViewModel
+
+@Composable
+fun GestionHorarioScreen(
+    emailEmpleado: String,
+    onRegresarPerfil: () -> Unit,
+    horarioViewModel: HorarioViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val state = horarioViewModel.uiState
+
+    Scaffold { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FondoPantalla)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            TarjetaFormulario {
+                Text(text = "Gestión de horario")
+
+                Button(
+                    onClick = {
+                        horarioViewModel.onRegistrarEntradaClick(
+                            context = context,
+                            emailEmpleado = emailEmpleado
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
+                ) {
+                    Text(text = "Registrar entrada", color = Color.White)
+                }
+
+                state.horaEntrada?.let { hora ->
+                    Text(text = "Fecha y hora de entrada: $hora")
+                }
+
+                state.mensaje?.let { mensaje ->
+                    Text(text = mensaje)
+                }
+            }
+
+            Button(
+                onClick = onRegresarPerfil,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+            ) {
+                Text(text = "Regresar al perfil", color = Color.White)
+            }
+        }
+    }
+}

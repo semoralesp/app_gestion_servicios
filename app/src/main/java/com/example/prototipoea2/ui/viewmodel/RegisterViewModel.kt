@@ -6,10 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.prototipoea2.data.database.AppDatabase
-import com.example.prototipoea2.data.local.entity.UsuarioEntity
+import com.example.prototipoea2.data.api.RetrofitCliente
 import com.example.prototipoea2.model.RegisterModel
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 class RegisterViewModel : ViewModel() {
     var uiState by mutableStateOf(RegisterModel())
@@ -47,7 +48,6 @@ class RegisterViewModel : ViewModel() {
     }
     fun onRegisterClick(context: Context, onSuccess: () -> Unit) {
         val state = uiState
-
         uiState = uiState.copy(
             hasTriedRegister = true,
             emailError = false
@@ -71,36 +71,52 @@ class RegisterViewModel : ViewModel() {
             )
             return
         }
+        val autorizacion = RetrofitCliente.autorizacionAdmin
+        if (autorizacion == null) {
+            uiState = uiState.copy(
+                errorMessage = "Debes iniciar sesión como administrador."
+            )
+            return
+        }
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            val existingUser = db.usuarioDao().getUserByEmail(state.email)
-
-            if (existingUser != null) {
-                uiState = uiState.copy(
-                    errorMessage = "El correo ya está registrado.",
-                    emailError = true
+            try {
+                RetrofitCliente.usuarioApi.registrarUsuario(
+                    autorizacion,
+                    state
                 )
-            } else {
-                val password = state.rut
-                    .replace(".", "")
-                    .replace("-", "")
-                    .trim()
-                    .plus(state.nombre.trim().first().uppercaseChar())
-
-                val newUser = UsuarioEntity(
-                    rut = state.rut,
-                    telefono = state.telefono,
-                    nombre = state.nombre,
-                    apellidos = state.apellidos,
-                    email = state.email,
-                    password = password
-                )
-                db.usuarioDao().registerUser(newUser)
                 uiState = uiState.copy(
                     errorMessage = null,
                     emailError = false
                 )
                 onSuccess()
+            } catch (e: HttpException) {
+                when (e.code()) {
+                    400 -> {
+                        uiState = uiState.copy(
+                            errorMessage = "Revisa los datos ingresados, especialmente el RUT."
+                        )
+                    }
+                    409 -> {
+                        uiState = uiState.copy(
+                            errorMessage = "El RUT o el correo ya están registrados.",
+                            emailError = true
+                        )
+                    }
+                    401, 403 -> {
+                        uiState = uiState.copy(
+                            errorMessage = "No tienes autorización para registrar trabajadores."
+                        )
+                    }
+                    else -> {
+                        uiState = uiState.copy(
+                            errorMessage = "Error del servidor: ${e.code()}"
+                        )
+                    }
+                }
+            } catch (e: IOException) {
+                uiState = uiState.copy(
+                    errorMessage = "No se pudo conectar con el servidor."
+                )
             }
         }
     }

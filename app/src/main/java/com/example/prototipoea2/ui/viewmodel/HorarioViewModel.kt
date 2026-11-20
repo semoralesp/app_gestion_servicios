@@ -13,40 +13,26 @@ import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.data.local.entity.HorarioEntity
 import kotlinx.coroutines.launch
 import android.content.Context
+import com.example.prototipoea2.data.api.RetrofitCliente
 
 class HorarioViewModel : ViewModel() {
     var uiState by mutableStateOf(HorarioModel())
         private set
-
-    fun onRegistrarEntradaClick(
-        context: Context,
-        emailEmpleado: String
-    ) {
-        var fechaHora = SimpleDateFormat(
-            "dd/MM/yyyy HH:mm",
-            Locale.getDefault()
-        ).format(Date())
-
+    fun onRegistrarEntradaClick(idEmpleado: Long) {
         viewModelScope.launch {
             try {
-                val horario= HorarioEntity(
-                    emailEmpleado = emailEmpleado,
-                    fechaHoraEntrada = fechaHora
+                val horario = RetrofitCliente.horarioApi
+                    .registrarEntrada(idEmpleado)
+                uiState = uiState.copy(
+                    horaEntrada = horario.horaEntrada,
+                    mensaje = "Entrada registrada"
                 )
-                val horarioDao = AppDatabase
-                    .getDatabase(context)
-                    .horarioDao()
-                horarioDao.insertarHorario(horario)
-                uiState=uiState.copy(
-                    horaEntrada = fechaHora, mensaje = "Entrada registrada"
+            } catch (e: Exception) {
+                uiState = uiState.copy(
+                    mensaje = "No se pudo registrar la entrada"
                 )
-            }catch (e: Exception){
-                uiState=uiState.copy(mensaje = "No se pudo registrar")
             }
         }
-
-
-
     }
 
 }

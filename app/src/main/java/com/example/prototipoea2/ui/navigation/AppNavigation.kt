@@ -5,17 +5,23 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.prototipoea2.ui.screen.GastoAlmuerzoScreen
 import com.example.prototipoea2.ui.screen.GestionTrabajoScreen
 import com.example.prototipoea2.ui.screen.LoginScreen
 import com.example.prototipoea2.ui.screen.ProfileScreen
 import com.example.prototipoea2.ui.screen.RegisterScreen
 import com.example.prototipoea2.ui.screen.GestionHorarioScreen
+import com.example.prototipoea2.ui.screen.AdministradorScreen
+import com.example.prototipoea2.data.api.RetrofitCliente
+import androidx.compose.material3.Text
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
-    const val PROFILE = "profile/{email}"
-    const val GestionTrabajo="gestion_trabajo/{email}"
-    const val Horario = "Ingreso_horario/{email}"
+    const val PROFILE = "profile/{idEmpleado}"
+    const val GestionTrabajo = "gestion_trabajo/{idEmpleado}"
+    const val Horario = "Ingreso_horario/{idEmpleado}"
+    const val GastoAlmuerzo = "Gasto_almuerzo/{idEmpleado}"
+    const val ADMIN = "administrador"
 
 
 }
@@ -29,18 +35,11 @@ fun AppNavigation() {
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(
-                onNavigateToRegister = {
-                    navController.navigate(Routes.REGISTER)
+                onNavigateToProfile = { idEmpleado ->
+                    navController.navigate("profile/$idEmpleado")
                 },
-                onNavigateToProfile = { email ->
-                    navController.navigate("profile/$email")
-                }
-            )
-        }
-        composable(Routes.REGISTER) {
-            RegisterScreen(
-                onNavigateToLogin = {
-                    navController.navigate(Routes.LOGIN) {
+                onNavigateToAdmin = {
+                    navController.navigate(Routes.ADMIN) {
                         popUpTo(Routes.LOGIN) {
                             inclusive = true
                         }
@@ -48,11 +47,19 @@ fun AppNavigation() {
                 }
             )
         }
+        composable(Routes.REGISTER) {
+            RegisterScreen(
+                onRegresarAdmin = {
+                    navController.popBackStack()
+                }
+            )
+        }
         composable(Routes.PROFILE) { backStackEntry ->
-            val email = backStackEntry.arguments?.getString("email").orEmpty()
+            val idEmpleado = backStackEntry.arguments
+                ?.getString("idEmpleado")
+                ?.toLongOrNull() ?: 0L
 
-            ProfileScreen(
-                email = email,
+            ProfileScreen(idEmpleado = idEmpleado,
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.LOGIN) {
@@ -61,31 +68,59 @@ fun AppNavigation() {
                     }
                 },
                 onNavigateToGestionTrabajo = {
-                    navController.navigate(Routes.GestionTrabajo.replace("{email}", Uri.encode(email)))
+                    navController.navigate("gestion_trabajo/$idEmpleado")
                 },
                 onNavigateToHorario = {
-                    navController.navigate(Routes.Horario.replace(
-                        "{email}", Uri.encode(email)
-                    ))
+                    navController.navigate("Ingreso_horario/$idEmpleado")
+                },
+                onNavigateToGastoAlmuerzo = {
+                    navController.navigate("Gasto_almuerzo/$idEmpleado")
                 }
-
-
-
             )
         }
         composable(Routes.GestionTrabajo) {backStackEntry ->
-            val emailEmpleado = backStackEntry.arguments?.getString("email").orEmpty()
+            val idEmpleado = backStackEntry.arguments?.getString("idEmpleado")?.toLongOrNull()
+            if (idEmpleado != null && idEmpleado > 0L)
             GestionTrabajoScreen(
-                emailEmpleado = emailEmpleado,
+                idEmpleado  = idEmpleado ,
                 onRegresarPerfil = {navController.popBackStack()}
             )
         }
-        composable(Routes.Horario) { backStackEntry ->
-            val emailEmpleado =
-                backStackEntry.arguments?.getString("email").orEmpty()
+        composable(Routes.Horario) {backStackEntry ->
+            val idEmpleado = backStackEntry.arguments
+                ?.getString("idEmpleado")
+                ?.toLongOrNull()
+            if (idEmpleado != null && idEmpleado > 0L)
             GestionHorarioScreen(
-                emailEmpleado = emailEmpleado,
+                idEmpleado = idEmpleado,
                 onRegresarPerfil = { navController.popBackStack()
+                }
+            )else {
+                Text(
+                    text = "Error: No se recibió un ID válido. ID: $idEmpleado"
+                )
+
+            }
+        }
+        composable(Routes.GastoAlmuerzo){backStackEntry ->
+            val idEmpleado = backStackEntry.arguments
+                ?.getString("idEmpleado")
+                ?.toLongOrNull()
+            if (idEmpleado != null && idEmpleado > 0L) {
+            GastoAlmuerzoScreen(idEmpleado  = idEmpleado , onRegresarPerfil = {navController.popBackStack()}) }
+        }
+        composable(Routes.ADMIN) {
+            AdministradorScreen(
+                onNavigateToRegister = {
+                    navController.navigate(Routes.REGISTER)
+                },
+                onCerrarSesion = {
+                    RetrofitCliente.borrarAutorizacionAdmin()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.ADMIN) {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }

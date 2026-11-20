@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.data.local.entity.TrabajoEntity
 import kotlinx.coroutines.launch
+import com.example.prototipoea2.data.api.RetrofitCliente
 
 class TrabajoViewModel: ViewModel() {
     var uiState by mutableStateOf(TrabajoModel())
@@ -18,7 +19,7 @@ class TrabajoViewModel: ViewModel() {
     fun onNombreTrabajo(nombreTrabajo: String){
         uiState = uiState.copy(
             nombreTrabajo = nombreTrabajo,
-            errorNombre = false
+            errorNombreTrabajo = false
         )
 
     }
@@ -33,36 +34,32 @@ class TrabajoViewModel: ViewModel() {
             fotoTrabajo= fotoTrabajo
         )
     }
-    fun onRegistrarTrabajoClick(emailEmpleado: String, context: Context){
+    fun onRegistrarTrabajoClick(idEmpleado: Long){
         val nombre = uiState.nombreTrabajo.trim()
         val descripcion = uiState.descripcion.trim()
 
 
         if (nombre.isBlank()|| descripcion.isBlank()){
             uiState = uiState.copy(
-                errorNombre = nombre.isBlank(),
+                errorNombreTrabajo = nombre.isBlank(),
                 errorDescripcion = descripcion.isBlank(),
                 mensaje = "Complete los campos obligatorios"
             )
             return
         }
         uiState = uiState.copy(
-            errorNombre = false,
+            errorNombreTrabajo = false,
             errorDescripcion = false,
             mensaje = null
         )
         viewModelScope.launch {
             try {
-                AppDatabase.getDatabase(context)
-                    .trabajoDao()
-                    .registrarTrabajo(
-                        TrabajoEntity(
-                            nombreTrabajo = nombre,
-                            descripcion = descripcion,
-                            emailEmpleado = emailEmpleado,
-                            fotoTrabajo = uiState.fotoTrabajo
-                        )
-                    )
+                val trabajo = uiState.copy(
+                    nombreTrabajo = nombre,
+                    descripcion = descripcion,
+                    idEmpleado = idEmpleado
+                )
+                RetrofitCliente.trabajoApi.registrarTrabajo(trabajo)
                 uiState=uiState.copy(mensaje = "Trabajo registrado!")
 
             }catch (e: Exception){

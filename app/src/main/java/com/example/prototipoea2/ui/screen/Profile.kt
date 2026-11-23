@@ -35,7 +35,7 @@ import com.example.prototipoea2.ui.viewmodel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
-    email: String,
+    idEmpleado: Long,
     onNavigateToLogin: () -> Unit,
     onNavigateToGestionTrabajo: () -> Unit,
     onNavigateToHorario: () -> Unit,
@@ -43,12 +43,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
-    val context = LocalContext.current
-
-    LaunchedEffect(email) {
-        viewModel.loadProfile(context, email)
-    }
-
+    LaunchedEffect(idEmpleado) { viewModel.loadProfile(idEmpleado) }
     Scaffold(
         topBar = { Header("MI PERFIL") },
         bottomBar = { Footer() }
@@ -143,7 +138,7 @@ fun ProfileScreen(
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
             ) {
-                Text(text = "Registrar entrada", color = Color.White)
+                Text(text = "Registrar horario", color = Color.White)
             }
 
             Button(

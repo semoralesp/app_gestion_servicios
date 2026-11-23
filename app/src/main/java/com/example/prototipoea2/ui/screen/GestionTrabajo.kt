@@ -37,7 +37,7 @@ import java.io.FileOutputStream
 
 @Composable
 fun GestionTrabajoScreen(
-    emailEmpleado: String,
+    idEmpleado: Long,
     onRegresarPerfil: () -> Unit,
     trabajoViewModel: TrabajoViewModel = viewModel()
 ) {
@@ -81,9 +81,9 @@ fun GestionTrabajoScreen(
                     value = state.nombreTrabajo,
                     onValueChange = { trabajoViewModel.onNombreTrabajo(it) },
                     label = "Nombre del trabajo",
-                    isError = state.errorNombre,
+                    isError = state.errorNombreTrabajo,
                     supportingText = {
-                        if (state.errorNombre) {
+                        if (state.errorNombreTrabajo) {
                             Text("El nombre es obligatorio")
                         }
                     }
@@ -122,8 +122,7 @@ fun GestionTrabajoScreen(
                 Button(
                     onClick = {
                         trabajoViewModel.onRegistrarTrabajoClick(
-                            context = context,
-                            emailEmpleado = emailEmpleado
+                            idEmpleado = idEmpleado
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),

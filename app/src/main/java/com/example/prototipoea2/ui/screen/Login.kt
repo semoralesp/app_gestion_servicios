@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -39,12 +38,11 @@ import com.example.prototipoea2.ui.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    onNavigateToRegister: () -> Unit,
-    onNavigateToProfile: (String) -> Unit,
+    onNavigateToProfile: (Long) -> Unit,
+    onNavigateToAdmin: () -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state = viewModel.uiState
-    val context = LocalContext.current
 
     Scaffold(
         topBar = { Header("INICIAR SESIÓN") },
@@ -142,8 +140,12 @@ fun LoginScreen(
 
                 Button(
                     onClick = {
-                        viewModel.onLoginClick(context) { user ->
-                            onNavigateToProfile(user.email)
+                        viewModel.onLoginClick { respuesta ->
+                            if (respuesta.admin) {
+                                onNavigateToAdmin()
+                            } else {
+                                onNavigateToProfile(respuesta.id)
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -152,15 +154,6 @@ fun LoginScreen(
                 ) {
                     Text("Ingresar", color = Color.White)
                 }
-            }
-
-            Button(
-                onClick = onNavigateToRegister,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
-            ) {
-                Text("Crear cuenta", color = Color.White)
             }
         }
     }

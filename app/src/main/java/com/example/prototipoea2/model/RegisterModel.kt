@@ -1,12 +1,17 @@
 package com.example.prototipoea2.model
 
+import kotlin.jvm.Transient
+
 data class RegisterModel(
     val rut: String = "",
     val telefono: String = "",
     val nombre: String = "",
     val apellidos: String = "",
     val email: String = "",
-    val errorMessage: String? = null,
+    @field:Transient
     val hasTriedRegister: Boolean = false,
-    val emailError: Boolean = false
+    @field:Transient
+    val emailError: Boolean = false,
+    @field:Transient
+    val errorMessage: String? = null
 )

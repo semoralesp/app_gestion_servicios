@@ -30,12 +30,11 @@ val BotonOscuro = Color(0xFF13111C)
 
 @Composable
 fun GastoAlmuerzoScreen(
-    emailEmpleado: String,
+    idEmpleado: Long,
     onRegresarPerfil: () -> Unit,
     almuerzoViewModel: AlmuerzoViewModel = viewModel()
 ) {
     val state = almuerzoViewModel.uiState
-    val context = LocalContext.current
 
     Scaffold(
         topBar = { Header("Registre su almuerzo") },
@@ -95,8 +94,7 @@ fun GastoAlmuerzoScreen(
                 Button(
                     onClick = {
                         almuerzoViewModel.onRegistrarAlmuerzoClick(
-                            context = context,
-                            emailEmpleado = emailEmpleado
+                            idEmpleado = idEmpleado
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),

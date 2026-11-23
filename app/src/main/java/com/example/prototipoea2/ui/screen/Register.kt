@@ -39,14 +39,14 @@ import com.example.prototipoea2.ui.viewmodel.RegisterViewModel
 
 @Composable
 fun RegisterScreen(
-    onNavigateToLogin: () -> Unit,
+    onRegresarAdmin: () -> Unit,
     viewModel: RegisterViewModel = viewModel()
 ) {
     val state = viewModel.uiState
     val context = LocalContext.current
 
     Scaffold(
-        topBar = { Header("REGISTRO") },
+        topBar = { Header("REGISTRAR TRABAJADOR") },
         bottomBar = { Footer() }
     ) { innerPadding ->
         Column(
@@ -65,7 +65,7 @@ fun RegisterScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Crear cuenta",
+                        text = "Registrar trabajador",
                         style = MaterialTheme.typography.headlineMedium
                     )
                 }
@@ -212,17 +212,17 @@ fun RegisterScreen(
                         viewModel.onRegisterClick(context) {
                             Toast.makeText(
                                 context,
-                                "¡Registro exitoso! Por favor inicia sesión.",
+                                "Trabajador registrado correctamente.",
                                 Toast.LENGTH_SHORT
                             ).show()
-                            onNavigateToLogin()
+                            onRegresarAdmin()
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
                 ) {
-                    Text("Registrarse", color = Color.White)
+                    Text("Registrar trabajador", color = Color.White)
                 }
             }
         }

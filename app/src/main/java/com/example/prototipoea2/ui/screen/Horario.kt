@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.prototipoea2.ui.components.TarjetaFormulario
@@ -22,11 +21,10 @@ import com.example.prototipoea2.ui.viewmodel.HorarioViewModel
 
 @Composable
 fun GestionHorarioScreen(
-    emailEmpleado: String,
+    idEmpleado: Long,
     onRegresarPerfil: () -> Unit,
     horarioViewModel: HorarioViewModel = viewModel()
 ) {
-    val context = LocalContext.current
     val state = horarioViewModel.uiState
 
     Scaffold { innerPadding ->
@@ -44,8 +42,7 @@ fun GestionHorarioScreen(
                 Button(
                     onClick = {
                         horarioViewModel.onRegistrarEntradaClick(
-                            context = context,
-                            emailEmpleado = emailEmpleado
+                            idEmpleado = idEmpleado
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -55,8 +52,25 @@ fun GestionHorarioScreen(
                     Text(text = "Registrar entrada", color = Color.White)
                 }
 
+                Button(
+                    onClick = {
+                        horarioViewModel.onRegistrarSalidaClick(
+                            idEmpleado = idEmpleado
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
+                ) {
+                    Text(text = "Registrar salida", color = Color.White)
+                }
+
                 state.horaEntrada?.let { hora ->
-                    Text(text = "Fecha y hora de entrada: $hora")
+                    Text(text = "Fecha y hora de entrada: ${formatearFechaHora(hora)}")
+                }
+
+                state.horaSalida?.let { hora ->
+                    Text(text = "Fecha y hora de salida: ${formatearFechaHora(hora)}")
                 }
 
                 state.mensaje?.let { mensaje ->
@@ -73,5 +87,16 @@ fun GestionHorarioScreen(
                 Text(text = "Regresar al perfil", color = Color.White)
             }
         }
+    }
+}
+
+private fun formatearFechaHora(valor: String): String {
+    val fecha = valor.substringBefore("T")
+    val tiempo = valor.substringAfter("T").take(5)
+    val partes = fecha.split("-")
+    return if (partes.size == 3) {
+        "${partes[2]}/${partes[1]}/${partes[0]} $tiempo"
+    } else {
+        valor
     }
 }

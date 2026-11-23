@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.data.local.entity.AlmuerzoEntity
 import kotlinx.coroutines.launch
+import com.example.prototipoea2.data.api.RetrofitCliente
 
 class AlmuerzoViewModel: ViewModel() {
     var uiState by mutableStateOf(AlmuerzoModel())
@@ -34,7 +35,7 @@ class AlmuerzoViewModel: ViewModel() {
             errorCosto= false
         )
     }
-    fun onRegistrarAlmuerzoClick(emailEmpleado: String, context: Context){
+    fun onRegistrarAlmuerzoClick(idEmpleado: Long){
         val nombreLocal = uiState.nombreLocal.trim()
         val descripcion = uiState.descripcion.trim()
         val costo= uiState.costo
@@ -54,20 +55,19 @@ class AlmuerzoViewModel: ViewModel() {
         uiState = uiState.copy(
             errorNombreLocal = false,
             errorDescripcion = false,
+            errorCosto = false,
             mensaje = null
         )
         viewModelScope.launch {
             try {
-                AppDatabase.getDatabase(context)
-                    .almuerzoDao()
-                    .registrarAlmuerzo(
-                        AlmuerzoEntity(
-                            nombreLocal = nombreLocal,
-                            descripcion = descripcion,
-                            emailEmpleado = emailEmpleado,
-                            costo = uiState.costo
-                        )
-                    )
+                val almuerzo = uiState.copy(
+                    nombreLocal = nombreLocal,
+                    descripcion = descripcion,
+                    idEmpleado = idEmpleado
+                )
+
+                RetrofitCliente.almuerzoApi
+                    .registrarAlmuerzo(almuerzo)
                 uiState=uiState.copy(mensaje = "Gasto de almuerzo registrado!")
 
             }catch (e: Exception){

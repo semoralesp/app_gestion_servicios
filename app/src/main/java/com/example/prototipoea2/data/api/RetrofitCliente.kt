@@ -15,7 +15,7 @@ object RetrofitCliente {
     }
     private fun crearConexion(puerto: Int): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:$puerto/")
+            .baseUrl("http://10.95.168.88:$puerto/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

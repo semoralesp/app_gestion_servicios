@@ -4,11 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -20,18 +23,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.prototipoea2.model.UsuarioEditarModel
 import com.example.prototipoea2.ui.components.Footer
 import com.example.prototipoea2.ui.components.Header
+import com.example.prototipoea2.ui.theme.BotonOscuro
 import com.example.prototipoea2.ui.theme.FondoPantalla
 import com.example.prototipoea2.ui.viewmodel.AdministradorViewModel
 
 @Composable
 fun AdministradorScreen(
     onNavigateToRegister: () -> Unit,
+    onNavigateToPerfil: () -> Unit = {},
+    onNavigateToGestionTrabajo: () -> Unit = {},
+    onNavigateToHorario: () -> Unit = {},
+    onNavigateToGastoAlmuerzo: () -> Unit = {},
     onCerrarSesion: () -> Unit,
+    onNavigateToDetalles: (Long) -> Unit,
     viewModel: AdministradorViewModel = viewModel()
 ) {
     var idEditando by remember { mutableStateOf<Long?>(null) }
@@ -56,29 +66,82 @@ fun AdministradorScreen(
                 text = "Gestión de trabajadores",
                 style = MaterialTheme.typography.headlineMedium
             )
+
             Button(
-                onClick = onCerrarSesion
+                onClick = onNavigateToRegister,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
             ) {
-                Text("Cerrar sesión")
+                Text("Registrar trabajador", color = Color.White)
             }
+
             Button(
-                onClick = onNavigateToRegister
+                onClick = { viewModel.cargarTrabajadores() },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
             ) {
-                Text("Registrar trabajador")
+                Text("Ver trabajadores", color = Color.White)
             }
+
+            Text(
+                text = "Funciones Principales",
+                style = MaterialTheme.typography.titleMedium
+            )
+
             Button(
-                onClick = {
-                    viewModel.cargarTrabajadores()
-                }
+                onClick = onNavigateToPerfil,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
             ) {
-                Text("Ver trabajadores")
+                Text("Mi perfil", color = Color.White)
             }
+
+            Button(
+                onClick = onNavigateToGestionTrabajo,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
+            ) {
+                Text("Gestionar Trabajos", color = Color.White)
+            }
+
+            Button(
+                onClick = onNavigateToHorario,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
+            ) {
+                Text("Registrar horario", color = Color.White)
+            }
+
+            Button(
+                onClick = onNavigateToGastoAlmuerzo,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
+            ) {
+                Text("Gastos de Almuerzo", color = Color.White)
+            }
+
+            Button(
+                onClick = onCerrarSesion,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+            ) {
+                Text("Cerrar sesión", color = Color.White)
+            }
+
             viewModel.errorMessage?.let { error ->
                 Text(
                     text = error,
                     color = MaterialTheme.colorScheme.error
                 )
             }
+
             for (trabajador in viewModel.trabajadores) {
                 Text("ID: ${trabajador.id}")
                 Text("Nombre: ${trabajador.nombre} ${trabajador.apellidos}")
@@ -87,8 +150,14 @@ fun AdministradorScreen(
                 Text("Correo: ${trabajador.email}")
                 Button(
                     onClick = {
+                        onNavigateToDetalles(trabajador.id)
+                    }
+                ) {
+                    Text("Detalles")
+                }
+                Button(
+                    onClick = {
                         idEditando = trabajador.id
-
                         datosEdicion = UsuarioEditarModel(
                             telefono = trabajador.telefono,
                             nombre = trabajador.nombre,
@@ -99,6 +168,7 @@ fun AdministradorScreen(
                 ) {
                     Text("Editar")
                 }
+
                 if (idEditando == trabajador.id) {
                     Text("Editar trabajador")
                     OutlinedTextField(
@@ -149,6 +219,7 @@ fun AdministradorScreen(
                         Text("Cancelar")
                     }
                 }
+
                 Button(
                     onClick = {
                         idEliminando = trabajador.id
@@ -156,8 +227,8 @@ fun AdministradorScreen(
                 ) {
                     Text("Eliminar")
                 }
-                if (idEliminando == trabajador.id) {
 
+                if (idEliminando == trabajador.id) {
                     AlertDialog(
                         onDismissRequest = {
                             idEliminando = null
@@ -175,7 +246,6 @@ fun AdministradorScreen(
                                 onClick = {
                                     viewModel.eliminarTrabajador(trabajador.id) {
                                         idEliminando = null
-
                                         if (idEditando == trabajador.id) {
                                             idEditando = null
                                         }

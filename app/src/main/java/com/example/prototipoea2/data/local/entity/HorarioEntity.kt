@@ -9,5 +9,6 @@ data class HorarioEntity (
     @PrimaryKey(autoGenerate = true)
     val id: Int= 0,
     val emailEmpleado: String,
-    val fechaHoraEntrada: String
+    val fechaHoraEntrada: String,
+    val fechaHoraSalida: String
 )

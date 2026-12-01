@@ -59,6 +59,7 @@ class LoginViewModel : ViewModel() {
                 val respuesta = RetrofitCliente.loginApi.iniciarSesion(
                     LoginModel(email, password)
                 )
+                RetrofitCliente.guardarAutorizacionUsuario(email, password)
                 if (respuesta.admin) {
                     RetrofitCliente.guardarAutorizacionAdmin(email, password)
                 }
@@ -75,6 +76,12 @@ class LoginViewModel : ViewModel() {
                     errorMessage = "Error del servidor: ${e.code()}"
                 }
             } catch (e: IOException) {
+                android.util.Log.e(
+                    "ElectroMechanicLogin",
+                    "Error de conexión con Spring Boot",
+                    e
+                )
+
                 errorMessage = "Error de conexión: ${e.message}"
             }
         }

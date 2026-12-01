@@ -9,23 +9,35 @@ import androidx.lifecycle.viewModelScope
 import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.model.ProfileModel
 import kotlinx.coroutines.launch
+import com.example.prototipoea2.data.api.RetrofitCliente
 
 class ProfileViewModel : ViewModel() {
     var uiState by mutableStateOf(ProfileModel())
         private set
 
-    fun loadProfile(context: Context, email: String) {
+    fun loadProfile(idEmpleado: Long) {
+        val autorizacion = RetrofitCliente.autorizacionUsuario
+        if (autorizacion == null) return
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            val user = db.usuarioDao().getUserByEmail(email)
-
-            if (user != null) {
+            try {
+                val perfil = RetrofitCliente.perfilApi
+                    .obtenerPerfil(autorizacion, idEmpleado)
+                uiState = perfil
+                val trabajos = RetrofitCliente.trabajoApi
+                    .obtenerTrabajos(autorizacion, idEmpleado)
                 uiState = uiState.copy(
-                    rut = user.rut,
-                    telefono = user.telefono,
-                    nombre = user.nombre,
-                    apellidos = user.apellidos,
-                    email = user.email
+                    trabajosRealizados = trabajos.count {
+                        it.estado == "Completado"
+                    },
+                    trabajosEnProceso = trabajos.count {
+                        it.estado == "En Proceso"
+                    }
+                )
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "ProfileViewModel",
+                    "Error al cargar perfil",
+                    e
                 )
             }
         }

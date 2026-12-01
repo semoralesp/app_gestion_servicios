@@ -38,8 +38,8 @@ import com.example.prototipoea2.ui.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    onNavigateToProfile: (String) -> Unit,
-    onNavigateToAdmin: () -> Unit,
+    onNavigateToProfile: (Long) -> Unit,
+    onNavigateToAdmin: (Long) -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state = viewModel.uiState
@@ -142,9 +142,9 @@ fun LoginScreen(
                     onClick = {
                         viewModel.onLoginClick { respuesta ->
                             if (respuesta.admin) {
-                                onNavigateToAdmin()
+                                onNavigateToAdmin(respuesta.id)
                             } else {
-                                onNavigateToProfile(state.email.trim())
+                                onNavigateToProfile(respuesta.id)
                             }
                         }
                     },

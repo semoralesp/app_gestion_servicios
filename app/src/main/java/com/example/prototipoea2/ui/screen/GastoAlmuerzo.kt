@@ -24,19 +24,24 @@ import com.example.prototipoea2.ui.components.Header
 import com.example.prototipoea2.ui.components.InputGris
 import com.example.prototipoea2.ui.components.TarjetaFormulario
 import com.example.prototipoea2.ui.viewmodel.AlmuerzoViewModel
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.MaterialTheme
 
 val FondoPantalla = Color(0xFFF8F9FA)
 val BotonOscuro = Color(0xFF13111C)
 
 @Composable
 fun GastoAlmuerzoScreen(
-    emailEmpleado: String,
+    idEmpleado: Long,
     onRegresarPerfil: () -> Unit,
     almuerzoViewModel: AlmuerzoViewModel = viewModel()
 ) {
     val state = almuerzoViewModel.uiState
-    val context = LocalContext.current
-
+    LaunchedEffect(idEmpleado) {
+        almuerzoViewModel.cargarHistorial(idEmpleado)
+    }
     Scaffold(
         topBar = { Header("Registre su almuerzo") },
         bottomBar = { Footer() },
@@ -46,6 +51,7 @@ fun GastoAlmuerzoScreen(
                 .fillMaxSize()
                 .background(FondoPantalla)
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -95,8 +101,7 @@ fun GastoAlmuerzoScreen(
                 Button(
                     onClick = {
                         almuerzoViewModel.onRegistrarAlmuerzoClick(
-                            context = context,
-                            emailEmpleado = emailEmpleado
+                            idEmpleado = idEmpleado
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -110,7 +115,36 @@ fun GastoAlmuerzoScreen(
                     Text(text = mensaje)
                 }
             }
-
+            Text(
+                text = "Historial de almuerzos",
+                style = MaterialTheme.typography.headlineSmall
+            )
+            almuerzoViewModel.mensajeHistorial?.let { mensaje ->
+                Text(text = mensaje)
+            }
+            if (
+                almuerzoViewModel.historial.isEmpty() &&
+                almuerzoViewModel.mensajeHistorial == null
+            ) {
+                Text("No hay almuerzos registrados.")
+            }
+            for (almuerzo in almuerzoViewModel.historial) {
+                TarjetaFormulario {
+                    Text(
+                        text = almuerzo.nombreLocal,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = "Descripción: ${almuerzo.descripcion}"
+                    )
+                    Text(
+                        text = "Costo: \$${almuerzo.costo}"
+                    )
+                    Text(
+                        text = "Fecha: ${almuerzo.fecha ?: "-"}"
+                    )
+                }
+            }
             Button(
                 onClick = onRegresarPerfil,
                 modifier = Modifier.fillMaxWidth(),

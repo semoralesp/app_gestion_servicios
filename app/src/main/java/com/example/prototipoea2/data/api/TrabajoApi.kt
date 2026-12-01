@@ -8,6 +8,7 @@ import retrofit2.http.Query
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.http.*
+import com.example.prototipoea2.model.FotoTrabajoModel
 
 interface TrabajoApi {
     @POST("trabajos")
@@ -42,4 +43,16 @@ interface TrabajoApi {
         @Path("idTrabajo") idTrabajo: Long,
         @Query("estado") estado: String
     ): TrabajoModel
+    @GET("trabajos/{idTrabajo}/fotos")
+    suspend fun obtenerFotos(
+        @Header("Authorization") autorizacion: String,
+        @Path("idTrabajo") idTrabajo: Long
+    ): List<FotoTrabajoModel>
+
+    @GET("trabajos/{idTrabajo}/fotos/{idFoto}")
+    suspend fun obtenerFotoPorId(
+        @Header("Authorization") autorizacion: String,
+        @Path("idTrabajo") idTrabajo: Long,
+        @Path("idFoto") idFoto: Long
+    ): ResponseBody
 }

@@ -20,6 +20,8 @@ class TrabajoViewModel : ViewModel() {
     var uiState by mutableStateOf(TrabajoModel())
         private set
     private var registrando = false
+    var subiendoFoto by mutableStateOf(false)
+        private set
 
     var trabajos by mutableStateOf<List<TrabajoModel>>(emptyList())
         private set
@@ -162,6 +164,42 @@ class TrabajoViewModel : ViewModel() {
                 if (idTrabajo != null) {
                     cargarTrabajos(idEmpleado)
                 }
+            }
+        }
+    }
+    fun agregarFotoTrabajo(idTrabajo: Long, archivo: File) {
+        if (subiendoFoto) return
+        val autorizacion = RetrofitCliente.autorizacionUsuario
+        if (autorizacion == null) {
+            mensajeHistorial = "Debes iniciar sesión."
+            return
+        }
+        if (!archivo.isFile || archivo.length() == 0L) {
+            mensajeHistorial = "No se encontró la fotografía"
+            return
+        }
+        subiendoFoto = true
+        mensajeHistorial = "Subiendo fotografía..."
+        viewModelScope.launch {
+            try {
+                val requestBody = RequestBody.create(
+                    MediaType.parse("image/png"),
+                    archivo
+                )
+                val multipart = MultipartBody.Part.createFormData(
+                    "archivo",
+                    archivo.name,
+                    requestBody
+                )
+                RetrofitCliente.trabajoApi
+                    .subirFoto(autorizacion, idTrabajo, multipart).close()
+                mensajeHistorial = "Fotografía agregada correctamente"
+            } catch (e: retrofit2.HttpException) {
+                mensajeHistorial = "Error al subir fotografía: ${e.code()}"
+            } catch (e: java.io.IOException) {
+                mensajeHistorial = "No se pudo conectar con el servidor"
+            } finally {
+                subiendoFoto = false
             }
         }
     }

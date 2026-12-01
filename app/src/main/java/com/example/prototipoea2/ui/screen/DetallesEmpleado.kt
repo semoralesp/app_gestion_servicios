@@ -16,7 +16,11 @@ import com.example.prototipoea2.ui.components.Footer
 import com.example.prototipoea2.ui.theme.BotonOscuro
 import com.example.prototipoea2.ui.theme.FondoPantalla
 import com.example.prototipoea2.ui.viewmodel.DetallesEmpleadoViewModel
-
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 @Composable
 fun DetallesEmpleadoScreen(
     idEmpleado: Long,
@@ -24,8 +28,25 @@ fun DetallesEmpleadoScreen(
     viewModel: DetallesEmpleadoViewModel = viewModel()
 ) {
     var seccion by remember { mutableStateOf("Asistencia") }
+    var fotoAmpliada by remember(idEmpleado) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(idEmpleado) {
         viewModel.cargarDetalles(idEmpleado)
+    }
+    fotoAmpliada?.let { bitmap -> AlertDialog(onDismissRequest = { fotoAmpliada = null },
+            title = { Text("Fotografía del trabajo") },
+            text = { Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = "Fotografía ampliada",
+                modifier = Modifier.fillMaxWidth(),
+                contentScale = ContentScale.Fit) },
+            confirmButton = {
+                TextButton(
+                    onClick = { fotoAmpliada = null }
+                ) {
+                    Text("Cerrar")
+                }
+            }
+        )
     }
     Scaffold(
         topBar = { Header("DETALLES DEL TRABAJADOR") },
@@ -235,6 +256,43 @@ fun DetallesEmpleadoScreen(
                                             else -> Color.Gray
                                         }
                                     )
+                                    Button(
+                                        onClick = {
+                                            trabajo.id?.let { id -> viewModel.cargarFotosTrabajo(id) }
+                                        },
+                                        enabled = trabajo.id != null && !viewModel.cargandoFotos,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = BotonOscuro),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text("Ver fotografías",
+                                            color = Color.White)
+                                    }
+                                    if (
+                                        trabajo.id != null &&
+                                        viewModel.trabajoFotosSeleccionado == trabajo.id
+                                    ) {
+                                        if (viewModel.cargandoFotos) {
+                                            CircularProgressIndicator()
+                                        }
+                                        viewModel.mensajeFotos?.let { mensaje ->
+                                            Text(mensaje)
+                                        }
+                                        viewModel.fotografias.forEachIndexed { indice, bitmap -> Text("Fotografía ${indice + 1}")
+                                            Image(
+                                                bitmap = bitmap.asImageBitmap(),
+                                                contentDescription = "Fotografía del trabajo",
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(180.dp)
+                                                    .clickable {
+                                                        fotoAmpliada = bitmap
+                                                    },
+                                                contentScale = ContentScale.Fit
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

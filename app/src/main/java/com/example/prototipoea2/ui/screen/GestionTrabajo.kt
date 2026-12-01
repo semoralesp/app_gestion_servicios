@@ -41,7 +41,7 @@ import com.example.prototipoea2.ui.components.InputGris
 import com.example.prototipoea2.ui.viewmodel.TrabajoViewModel
 import java.io.File
 import java.io.FileOutputStream
-
+import androidx.compose.runtime.saveable.rememberSaveable
 @Composable
 fun GestionTrabajoScreen(
     idEmpleado: Long,
@@ -50,6 +50,7 @@ fun GestionTrabajoScreen(
 ) {
     val state = trabajoViewModel.uiState
     val context = LocalContext.current
+    var idTrabajoSeleccionado by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(idEmpleado) {
         trabajoViewModel.cargarTrabajos(idEmpleado)
@@ -94,6 +95,22 @@ fun GestionTrabajoScreen(
 
             } catch (e: Exception) {
                 trabajoViewModel.onFotoTrabajo(null)
+            }
+        }
+    }
+    val launcherCamaraAdicional = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()) {
+        bitmap -> val idTrabajo = idTrabajoSeleccionado
+        idTrabajoSeleccionado = null
+        if (bitmap != null && idTrabajo != null) {
+            try {
+                val archivo = File(context.filesDir, "foto_trabajo_${idTrabajo}_${System.currentTimeMillis()}.png")
+                FileOutputStream(archivo).use { salida ->
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, salida))
+                }
+                trabajoViewModel.agregarFotoTrabajo(idTrabajo, archivo)
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(context, "No se pudo guardar la fotografía", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -237,6 +254,21 @@ fun GestionTrabajoScreen(
                             Text(
                                 "Fecha: ${trabajo.fecha ?: "-"}"
                             )
+                            Button(
+                                onClick = { trabajo.id?.let { id ->
+                                    idTrabajoSeleccionado = id
+                                    launcherCamaraAdicional.launch(null) } },
+                                enabled = trabajo.id != null && !trabajoViewModel.subiendoFoto,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = BotonOscuro)
+                            ) {
+                                Text(
+                                    "Agregar fotografía",
+                                    color = Color.White
+                                )
+                            }
 
                             SelectorEstadoTrabajo(
                                 estadoActual = trabajo.estado,

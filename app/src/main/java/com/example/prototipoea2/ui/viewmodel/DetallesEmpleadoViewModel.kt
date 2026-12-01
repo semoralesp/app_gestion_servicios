@@ -13,7 +13,12 @@ import com.example.prototipoea2.model.TrabajoModel
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
-
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 class DetallesEmpleadoViewModel : ViewModel() {
     var empleado by mutableStateOf<UsuarioMostrarModel?>(null)
         private set
@@ -23,9 +28,23 @@ class DetallesEmpleadoViewModel : ViewModel() {
         private set
     var trabajos by mutableStateOf<List<TrabajoModel>>(emptyList())
         private set
+    var fotografias by mutableStateOf<List<Bitmap>>(emptyList())
+        private set
+    var trabajoFotosSeleccionado by mutableStateOf<Long?>(null)
+        private set
+    var cargandoFotos by mutableStateOf(false)
+        private set
+    var mensajeFotos by mutableStateOf<String?>(null)
+        private set
+    private var cargaFotosJob: Job? = null
     var mensaje by mutableStateOf<String?>(null)
         private set
     fun cargarDetalles(idEmpleado: Long) {
+        cargaFotosJob?.cancel()
+        fotografias = emptyList()
+        trabajoFotosSeleccionado = null
+        cargandoFotos = false
+        mensajeFotos = null
         empleado = null
         horarios = emptyList()
         almuerzos = emptyList()
@@ -68,6 +87,43 @@ class DetallesEmpleadoViewModel : ViewModel() {
                 }
             } catch (e: IOException) {
                 mensaje = "No se pudo conectar con el servidor."
+            }
+        }
+    }
+    fun cargarFotosTrabajo(idTrabajo: Long) {
+        val autorizacion = RetrofitCliente.autorizacionAdmin
+        if (autorizacion == null) { mensajeFotos = "Debes iniciar sesión como administrador"
+            return
+        }
+        cargaFotosJob?.cancel()
+        trabajoFotosSeleccionado = idTrabajo
+        fotografias = emptyList()
+        cargandoFotos = true
+        mensajeFotos = null
+        cargaFotosJob = viewModelScope.launch {
+            try {
+                val lista = RetrofitCliente.trabajoApi.obtenerFotos(autorizacion, idTrabajo)
+                val imagenes = withContext(Dispatchers.IO) {
+                    lista.map { foto ->
+                        RetrofitCliente.trabajoApi.obtenerFotoPorId(autorizacion, idTrabajo, foto.id).use { respuesta ->
+                                BitmapFactory.decodeStream(respuesta.byteStream()) ?: throw IOException(
+                                    "No se pudo leer la fotografía") }
+                    }
+                }
+                fotografias = imagenes
+                if (fotografias.isEmpty()) {
+                    mensajeFotos = "Este trabajo no tiene fotografías"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: HttpException) {
+                mensajeFotos = "Error al cargar fotografías: ${e.code()}"
+            } catch (e: IOException) {
+                mensajeFotos = "No se pudieron cargar las fotografías"
+            } finally {
+                if (trabajoFotosSeleccionado == idTrabajo) {
+                    cargandoFotos = false
+                }
             }
         }
     }

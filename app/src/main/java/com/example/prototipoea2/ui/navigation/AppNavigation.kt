@@ -17,6 +17,7 @@ import com.example.prototipoea2.ui.screen.GestionTrabajoScreen
 import com.example.prototipoea2.ui.screen.LoginScreen
 import com.example.prototipoea2.ui.screen.ProfileScreen
 import com.example.prototipoea2.ui.screen.RegisterScreen
+import com.example.prototipoea2.ui.screen.DetallesEmpleadoScreen
 
 object Routes {
     const val LOGIN = "login"
@@ -26,12 +27,13 @@ object Routes {
     const val Horario = "Ingreso_horario/{idEmpleado}"
     const val GastoAlmuerzo = "Gasto_almuerzo/{idEmpleado}"
     const val ADMIN = "administrador"
+    const val DETALLES_EMPLEADO = "detalles_empleado/{idEmpleado}"
 }
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    var idAdminActual by remember { mutableLongStateOf(4L) }
+    var idAdminActual by remember { mutableLongStateOf(0L) }
 
     NavHost(
         navController = navController,
@@ -42,7 +44,8 @@ fun AppNavigation() {
                 onNavigateToProfile = { idEmpleado ->
                     navController.navigate("profile/$idEmpleado")
                 },
-                onNavigateToAdmin = {
+                onNavigateToAdmin = { idEmpleado ->
+                    idAdminActual = idEmpleado
                     navController.navigate(Routes.ADMIN) {
                         popUpTo(Routes.LOGIN) {
                             inclusive = true
@@ -66,6 +69,7 @@ fun AppNavigation() {
             ProfileScreen(
                 idEmpleado = idEmpleado,
                 onNavigateToLogin = {
+                    RetrofitCliente.borrarAutorizacionAdmin()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.LOGIN) {
                             inclusive = true
@@ -118,6 +122,25 @@ fun AppNavigation() {
                 )
             }
         }
+        composable(Routes.DETALLES_EMPLEADO) { backStackEntry ->
+            val idEmpleado = backStackEntry.arguments
+                ?.getString("idEmpleado")
+                ?.toLongOrNull()
+            if (
+                RetrofitCliente.autorizacionAdmin != null &&
+                idEmpleado != null &&
+                idEmpleado > 0L
+            ) {
+                DetallesEmpleadoScreen(
+                    idEmpleado = idEmpleado,
+                    onRegresarAdmin = {
+                        navController.popBackStack()
+                    }
+                )
+            } else {
+                Text("No tienes autorización o el ID no es válido.")
+            }
+        }
         composable(Routes.ADMIN) {
             AdministradorScreen(
                 onNavigateToRegister = {
@@ -134,6 +157,9 @@ fun AppNavigation() {
                 },
                 onNavigateToGastoAlmuerzo = {
                     navController.navigate("Gasto_almuerzo/$idAdminActual")
+                },
+                onNavigateToDetalles = { idEmpleado ->
+                    navController.navigate("detalles_empleado/$idEmpleado")
                 },
                 onCerrarSesion = {
                     RetrofitCliente.borrarAutorizacionAdmin()

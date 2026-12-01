@@ -59,6 +59,7 @@ class LoginViewModel : ViewModel() {
                 val respuesta = RetrofitCliente.loginApi.iniciarSesion(
                     LoginModel(email, password)
                 )
+                RetrofitCliente.guardarAutorizacionUsuario(email, password)
                 if (respuesta.admin) {
                     RetrofitCliente.guardarAutorizacionAdmin(email, password)
                 }

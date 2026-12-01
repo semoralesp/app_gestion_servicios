@@ -16,16 +16,28 @@ class ProfileViewModel : ViewModel() {
         private set
 
     fun loadProfile(idEmpleado: Long) {
+        val autorizacion = RetrofitCliente.autorizacionUsuario
+        if (autorizacion == null) return
         viewModelScope.launch {
             try {
-                val perfil = RetrofitCliente.perfilApi.obtenerPerfil(idEmpleado)
+                val perfil = RetrofitCliente.perfilApi
+                    .obtenerPerfil(autorizacion, idEmpleado)
                 uiState = perfil
-                val trabajos = RetrofitCliente.trabajoApi.obtenerTrabajos(idEmpleado)
+                val trabajos = RetrofitCliente.trabajoApi
+                    .obtenerTrabajos(autorizacion, idEmpleado)
                 uiState = uiState.copy(
-                    trabajosEnProceso = trabajos.size
+                    trabajosRealizados = trabajos.count {
+                        it.estado == "Completado"
+                    },
+                    trabajosEnProceso = trabajos.count {
+                        it.estado == "En Proceso"
+                    }
                 )
             } catch (e: Exception) {
-                android.util.Log.e("ProfileViewModel", "Error al cargar perfil", e
+                android.util.Log.e(
+                    "ProfileViewModel",
+                    "Error al cargar perfil",
+                    e
                 )
             }
         }

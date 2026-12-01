@@ -41,6 +41,7 @@ fun AdministradorScreen(
     onNavigateToHorario: () -> Unit = {},
     onNavigateToGastoAlmuerzo: () -> Unit = {},
     onCerrarSesion: () -> Unit,
+    onNavigateToDetalles: (Long) -> Unit,
     viewModel: AdministradorViewModel = viewModel()
 ) {
     var idEditando by remember { mutableStateOf<Long?>(null) }
@@ -147,7 +148,13 @@ fun AdministradorScreen(
                 Text("RUT: ${trabajador.rut}")
                 Text("Teléfono: ${trabajador.telefono}")
                 Text("Correo: ${trabajador.email}")
-
+                Button(
+                    onClick = {
+                        onNavigateToDetalles(trabajador.id)
+                    }
+                ) {
+                    Text("Detalles")
+                }
                 Button(
                     onClick = {
                         idEditando = trabajador.id

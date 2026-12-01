@@ -16,31 +16,83 @@ import java.io.File
 import okhttp3.MediaType
 import okhttp3.RequestBody
 
-class TrabajoViewModel: ViewModel() {
+class TrabajoViewModel : ViewModel() {
     var uiState by mutableStateOf(TrabajoModel())
         private set
     private var registrando = false
 
-    fun onNombreTrabajo(nombreTrabajo: String){
+    var trabajos by mutableStateOf<List<TrabajoModel>>(emptyList())
+        private set
+    var mensajeHistorial by mutableStateOf<String?>(null)
+        private set
+    var actualizandoEstado by mutableStateOf(false)
+        private set
+    fun onNombreTrabajo(nombreTrabajo: String) {
         uiState = uiState.copy(
             nombreTrabajo = nombreTrabajo,
             errorNombreTrabajo = false
         )
-
     }
-    fun onDescripcion(descripcion: String){
+    fun onDescripcion(descripcion: String) {
         uiState = uiState.copy(
             descripcion = descripcion,
             errorDescripcion = false
         )
     }
-    fun onFotoTrabajo(fotoTrabajo: String?){
+    fun onFotoTrabajo(fotoTrabajo: String?) {
         uiState = uiState.copy(
-            fotoTrabajo= fotoTrabajo
+            fotoTrabajo = fotoTrabajo
         )
+    }
+
+    fun onEstado(estado: String) {
+        uiState = uiState.copy(
+            estado = estado
+        )
+    }
+
+    fun cargarTrabajos(idEmpleado: Long) {
+        val autorizacion = RetrofitCliente.autorizacionUsuario ?: return
+        viewModelScope.launch {
+            try {
+                trabajos = RetrofitCliente.trabajoApi
+                    .obtenerTrabajos(autorizacion, idEmpleado)
+                mensajeHistorial = null
+            } catch (e: Exception) {
+                mensajeHistorial = "No se pudo cargar el historial"
+            }
+        }
+    }
+
+    fun actualizarEstado(idTrabajo: Long, estado: String) {
+        if (actualizandoEstado) return
+        val autorizacion =
+            RetrofitCliente.autorizacionUsuario ?: return
+        actualizandoEstado = true
+        viewModelScope.launch {
+            try {
+                val respuesta = RetrofitCliente.trabajoApi
+                    .actualizarEstado(autorizacion, idTrabajo, estado)
+                trabajos = trabajos.map {
+                    if (it.id == idTrabajo) respuesta else it
+                }
+                mensajeHistorial = "Estado actualizado correctamente"
+            } catch (e: Exception) {
+                mensajeHistorial = "No se pudo actualizar el estado"
+            } finally {
+                actualizandoEstado = false
+            }
+        }
     }
     fun onRegistrarTrabajoClick(idEmpleado: Long) {
         if (registrando) return
+        val autorizacion = RetrofitCliente.autorizacionUsuario
+        if (autorizacion == null) {
+            uiState = uiState.copy(
+                mensaje = "Debes iniciar sesión."
+            )
+            return
+        }
         val nombre = uiState.nombreTrabajo.trim()
         val descripcion = uiState.descripcion.trim()
         val rutaFoto = uiState.fotoTrabajo
@@ -54,7 +106,8 @@ class TrabajoViewModel: ViewModel() {
         }
         val archivo = rutaFoto?.let { File(it) }
         if (archivo != null &&
-            (!archivo.isFile || archivo.length() == 0L)) {
+            (!archivo.isFile || archivo.length() == 0L)
+        ) {
             uiState = uiState.copy(
                 mensaje = "No se encontró la fotografía"
             )
@@ -75,17 +128,23 @@ class TrabajoViewModel: ViewModel() {
                     idEmpleado = idEmpleado,
                     fotoTrabajo = null
                 )
-                val respuesta = RetrofitCliente.trabajoApi.registrarTrabajo(trabajo)
+                val respuesta = RetrofitCliente.trabajoApi
+                    .registrarTrabajo(autorizacion, trabajo)
                 idTrabajo = respuesta.id
-
                 if (archivo != null) {
                     val id = requireNotNull(idTrabajo)
-                    val requestBody = RequestBody.create(MediaType.parse("image/png"), archivo)
+                    val requestBody = RequestBody.create(
+                        MediaType.parse("image/png"),
+                        archivo
+                    )
                     val multipart = MultipartBody.Part.createFormData(
-                        "archivo", archivo.name, requestBody
+                        "archivo",
+                        archivo.name,
+                        requestBody
                     )
                     RetrofitCliente.trabajoApi
-                        .subirFoto(id, multipart).close()
+                        .subirFoto(autorizacion, id, multipart)
+                        .close()
                 }
                 uiState = TrabajoModel(
                     mensaje = "Trabajo registrado correctamente"
@@ -98,9 +157,11 @@ class TrabajoViewModel: ViewModel() {
                         "No se pudo registrar el trabajo"
                     }
                 )
-
             } finally {
                 registrando = false
+                if (idTrabajo != null) {
+                    cargarTrabajos(idEmpleado)
+                }
             }
         }
     }

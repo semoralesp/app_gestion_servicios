@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.prototipoea2.ui.components.TarjetaFormulario
 import com.example.prototipoea2.ui.viewmodel.HorarioViewModel
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun GestionHorarioScreen(
@@ -39,6 +41,9 @@ fun GestionHorarioScreen(
 ) {
     val state = horarioViewModel.uiState
     val context = LocalContext.current
+    LaunchedEffect(idEmpleado) {
+        horarioViewModel.cargarHistorial(idEmpleado)
+    }
     var esEntrada by remember {
         mutableStateOf(true)
     }
@@ -144,7 +149,35 @@ fun GestionHorarioScreen(
                     Text(text = mensaje)
                 }
             }
-
+            Text(
+                text = "Historial de asistencia",
+                style = MaterialTheme.typography.headlineSmall
+            )
+            horarioViewModel.mensajeHistorial?.let { mensaje ->
+                Text(text = mensaje)
+            }
+            if (
+                horarioViewModel.historial.isEmpty() &&
+                horarioViewModel.mensajeHistorial == null
+            ) {
+                Text("No hay asistencias registradas.")
+            }
+            for (horario in horarioViewModel.historial) {
+                TarjetaFormulario {
+                    Text(
+                        text = "Entrada: " +
+                                (horario.horaEntrada?.let {
+                                    formatearFechaHora(it)
+                                } ?: "Sin registro")
+                    )
+                    Text(
+                        text = "Salida: " +
+                                (horario.horaSalida?.let {
+                                    formatearFechaHora(it)
+                                } ?: "Sin registro")
+                    )
+                }
+            }
             Button(
                 onClick = onRegresarPerfil,
                 modifier = Modifier.fillMaxWidth(),

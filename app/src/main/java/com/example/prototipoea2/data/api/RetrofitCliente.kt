@@ -9,15 +9,21 @@ import kotlin.getValue
 object RetrofitCliente {
     var autorizacionAdmin: String? = null
         private set
+    var autorizacionUsuario: String? = null
+        private set
     fun guardarAutorizacionAdmin(email: String, password: String) {
         autorizacionAdmin = Credentials.basic(email, password)
     }
+    fun guardarAutorizacionUsuario(email: String, password: String) {
+        autorizacionUsuario = Credentials.basic(email, password)
+    }
     fun borrarAutorizacionAdmin() {
         autorizacionAdmin = null
+        autorizacionUsuario = null
     }
     private fun crearConexion(puerto: Int): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("http://192.168.100.46:$puerto/")
+            .baseUrl("http://10.0.2.2:$puerto/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

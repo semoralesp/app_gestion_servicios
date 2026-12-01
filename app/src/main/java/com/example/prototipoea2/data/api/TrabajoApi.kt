@@ -4,6 +4,9 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
+import okhttp3.MultipartBody
+import okhttp3.ResponseBody
+import retrofit2.http.*
 
 interface TrabajoApi {
     @POST("trabajos")
@@ -15,4 +18,15 @@ interface TrabajoApi {
     suspend fun obtenerTrabajos(
         @Query("idEmpleado") idEmpleado: Long
     ): List<TrabajoModel>
+    @Multipart
+    @POST("trabajos/{idTrabajo}/foto")
+    suspend fun subirFoto(
+        @Path("idTrabajo") idTrabajo: Long,
+        @Part archivo: MultipartBody.Part
+    ): ResponseBody
+
+    @GET("trabajos/{idTrabajo}/foto")
+    suspend fun obtenerFoto(
+        @Path("idTrabajo") idTrabajo: Long
+    ): ResponseBody
 }

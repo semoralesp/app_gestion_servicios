@@ -52,10 +52,10 @@ fun GestionTrabajoScreen(
             try {
                 val archivo = File(
                     context.filesDir,
-                    "foto_trabajo_${System.currentTimeMillis()}.jpg"
+                    "foto_trabajo_${System.currentTimeMillis()}.png"
                 )
                 FileOutputStream(archivo).use { salida ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 90, salida)
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, salida)
                 }
                 fotoBitmap = bitmap
                 trabajoViewModel.onFotoTrabajo(archivo.absolutePath)

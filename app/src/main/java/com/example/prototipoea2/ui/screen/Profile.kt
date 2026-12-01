@@ -32,7 +32,6 @@ import com.example.prototipoea2.ui.components.TarjetaFormulario
 import com.example.prototipoea2.ui.theme.BotonOscuro
 import com.example.prototipoea2.ui.theme.FondoPantalla
 import com.example.prototipoea2.ui.viewmodel.ProfileViewModel
-import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun ProfileScreen(
@@ -139,7 +138,7 @@ fun ProfileScreen(
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
             ) {
-                Text(text = "Registrar entrada", color = Color.White)
+                Text(text = "Registrar horario", color = Color.White)
             }
 
             Button(

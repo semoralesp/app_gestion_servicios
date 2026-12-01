@@ -11,10 +11,15 @@ import com.example.prototipoea2.data.database.AppDatabase
 import com.example.prototipoea2.data.local.entity.TrabajoEntity
 import kotlinx.coroutines.launch
 import com.example.prototipoea2.data.api.RetrofitCliente
+import okhttp3.MultipartBody
+import java.io.File
+import okhttp3.MediaType
+import okhttp3.RequestBody
 
 class TrabajoViewModel: ViewModel() {
     var uiState by mutableStateOf(TrabajoModel())
         private set
+    private var registrando = false
 
     fun onNombreTrabajo(nombreTrabajo: String){
         uiState = uiState.copy(
@@ -34,16 +39,24 @@ class TrabajoViewModel: ViewModel() {
             fotoTrabajo= fotoTrabajo
         )
     }
-    fun onRegistrarTrabajoClick(idEmpleado: Long){
+    fun onRegistrarTrabajoClick(idEmpleado: Long) {
+        if (registrando) return
         val nombre = uiState.nombreTrabajo.trim()
         val descripcion = uiState.descripcion.trim()
-
-
-        if (nombre.isBlank()|| descripcion.isBlank()){
+        val rutaFoto = uiState.fotoTrabajo
+        if (nombre.isBlank() || descripcion.isBlank()) {
             uiState = uiState.copy(
                 errorNombreTrabajo = nombre.isBlank(),
                 errorDescripcion = descripcion.isBlank(),
                 mensaje = "Complete los campos obligatorios"
+            )
+            return
+        }
+        val archivo = rutaFoto?.let { File(it) }
+        if (archivo != null &&
+            (!archivo.isFile || archivo.length() == 0L)) {
+            uiState = uiState.copy(
+                mensaje = "No se encontró la fotografía"
             )
             return
         }
@@ -52,23 +65,43 @@ class TrabajoViewModel: ViewModel() {
             errorDescripcion = false,
             mensaje = null
         )
+        registrando = true
         viewModelScope.launch {
+            var idTrabajo: Long? = null
             try {
                 val trabajo = uiState.copy(
                     nombreTrabajo = nombre,
                     descripcion = descripcion,
-                    idEmpleado = idEmpleado
+                    idEmpleado = idEmpleado,
+                    fotoTrabajo = null
                 )
-                RetrofitCliente.trabajoApi.registrarTrabajo(trabajo)
-                uiState=uiState.copy(mensaje = "Trabajo registrado!")
+                val respuesta = RetrofitCliente.trabajoApi.registrarTrabajo(trabajo)
+                idTrabajo = respuesta.id
 
-            }catch (e: Exception){
-                uiState= uiState.copy( mensaje = "No se pudo registrar el trabajo")
+                if (archivo != null) {
+                    val id = requireNotNull(idTrabajo)
+                    val requestBody = RequestBody.create(MediaType.parse("image/png"), archivo)
+                    val multipart = MultipartBody.Part.createFormData(
+                        "archivo", archivo.name, requestBody
+                    )
+                    RetrofitCliente.trabajoApi
+                        .subirFoto(id, multipart).close()
+                }
+                uiState = TrabajoModel(
+                    mensaje = "Trabajo registrado correctamente"
+                )
+            } catch (e: Exception) {
+                uiState = uiState.copy(
+                    mensaje = if (idTrabajo != null) {
+                        "Trabajo registrado, pero no se pudo subir la fotografía. ID: $idTrabajo"
+                    } else {
+                        "No se pudo registrar el trabajo"
+                    }
+                )
+
+            } finally {
+                registrando = false
             }
         }
-
     }
-
-
-
 }

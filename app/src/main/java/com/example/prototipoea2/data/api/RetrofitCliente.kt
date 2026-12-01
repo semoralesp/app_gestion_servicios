@@ -3,6 +3,8 @@ package com.example.prototipoea2.data.api
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import okhttp3.Credentials
+import kotlin.jvm.java
+import kotlin.getValue
 
 object RetrofitCliente {
     var autorizacionAdmin: String? = null
@@ -15,7 +17,7 @@ object RetrofitCliente {
     }
     private fun crearConexion(puerto: Int): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:$puerto/")
+            .baseUrl("http://192.168.100.46:$puerto/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

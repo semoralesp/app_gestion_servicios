@@ -1,5 +1,7 @@
 package com.example.prototipoea2.ui.viewmodel
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,7 +11,9 @@ import com.example.prototipoea2.data.api.RetrofitCliente
 import com.example.prototipoea2.model.EmpleadoResumen
 import com.example.prototipoea2.model.TrabajoModel
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -36,6 +40,18 @@ class TrabajoViewModel : ViewModel() {
         private set
 
     var procesandoAccion by mutableStateOf(false)
+        private set
+
+    var cargandoFotos by mutableStateOf(false)
+        private set
+
+    var trabajoFotosSeleccionado by mutableStateOf<Long?>(null)
+        private set
+
+    var mensajeFotos by mutableStateOf<String?>(null)
+        private set
+
+    var fotografias by mutableStateOf<List<Bitmap>>(emptyList())
         private set
 
     private fun obtenerToken(): String? {
@@ -335,12 +351,59 @@ class TrabajoViewModel : ViewModel() {
                 RetrofitCliente.trabajoApi
                     .subirFoto(autorizacion, idTrabajo, multipart).close()
                 mensajeHistorial = "Fotografía agregada correctamente"
+                if (trabajoFotosSeleccionado == idTrabajo) {
+                    cargarFotosTrabajo(idTrabajo)
+                }
             } catch (e: retrofit2.HttpException) {
                 mensajeHistorial = "Error al subir fotografía: ${e.code()}"
             } catch (e: java.io.IOException) {
                 mensajeHistorial = "No se pudo conectar con el servidor"
             } finally {
                 subiendoFoto = false
+            }
+        }
+    }
+
+    fun cargarFotosTrabajo(idTrabajo: Long) {
+        if (cargandoFotos) return
+        val autorizacion = obtenerToken() ?: run {
+            trabajoFotosSeleccionado = idTrabajo
+            mensajeFotos = "Debes iniciar sesión."
+            return
+        }
+        cargandoFotos = true
+        trabajoFotosSeleccionado = idTrabajo
+        mensajeFotos = null
+        fotografias = emptyList()
+        viewModelScope.launch {
+            try {
+                val bitmaps = withContext(Dispatchers.IO) {
+                    val listaFotos = RetrofitCliente.trabajoApi
+                        .obtenerFotos(autorizacion, idTrabajo)
+                    listaFotos.mapNotNull { foto ->
+                        val idFoto = foto.id ?: return@mapNotNull null
+                        RetrofitCliente.trabajoApi
+                            .obtenerFotoPorId(autorizacion, idTrabajo, idFoto)
+                            .use { stream ->
+                                BitmapFactory.decodeStream(stream.byteStream())
+                            }
+                    }
+                }
+                fotografias = bitmaps
+                if (bitmaps.isEmpty()) {
+                    mensajeFotos = "No hay fotografías registradas para este trabajo."
+                }
+            } catch (e: retrofit2.HttpException) {
+                mensajeFotos = if (e.code() == 404) {
+                    "No hay fotografías registradas para este trabajo."
+                } else {
+                    "Error al cargar fotografías (${e.code()})"
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("TrabajoVM", "Error al cargar fotos de trabajo $idTrabajo", e)
+                mensajeFotos = "No se pudieron cargar las fotografías"
+            } finally {
+                cargandoFotos = false
             }
         }
     }

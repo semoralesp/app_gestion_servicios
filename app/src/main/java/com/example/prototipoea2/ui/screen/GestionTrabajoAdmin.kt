@@ -4,13 +4,16 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,6 +68,7 @@ fun GestionTrabajoAdminScreen(
     var trabajoAEditar by remember { mutableStateOf<TrabajoModel?>(null) }
     var trabajoAReasignar by remember { mutableStateOf<TrabajoModel?>(null) }
     var trabajoAEliminar by remember { mutableStateOf<TrabajoModel?>(null) }
+    var fotoAmpliada by remember { mutableStateOf<Bitmap?>(null) }
 
     val empleadosDisponibles: List<EmpleadoResumen> = remember(
         trabajoViewModel.empleados,
@@ -117,6 +124,29 @@ fun GestionTrabajoAdminScreen(
                 ).show()
             }
         }
+    }
+
+    fotoAmpliada?.let { bitmap ->
+        AlertDialog(
+            containerColor = colores.tarjeta,
+            titleContentColor = colores.textoPrincipal,
+            textContentColor = colores.textoPrincipal,
+            onDismissRequest = { fotoAmpliada = null },
+            title = { Text("Fotografía del trabajo") },
+            text = {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Fotografía ampliada",
+                    modifier = Modifier.fillMaxWidth(),
+                    contentScale = ContentScale.Fit
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { fotoAmpliada = null }) {
+                    Text("Cerrar", color = colores.textoPrincipal)
+                }
+            }
+        )
     }
 
     Column(
@@ -229,6 +259,49 @@ fun GestionTrabajoAdminScreen(
                             )
                         ) {
                             Text("Agregar fotografía", color = colores.textoBoton)
+                        }
+
+                        Button(
+                            onClick = {
+                                trabajo.id?.let { id ->
+                                    trabajoViewModel.cargarFotosTrabajo(id)
+                                }
+                            },
+                            enabled = trabajo.id != null && !trabajoViewModel.cargandoFotos,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colores.boton,
+                                contentColor = colores.textoBoton
+                            )
+                        ) {
+                            Text("Ver imágenes", color = colores.textoBoton)
+                        }
+
+                        if (
+                            trabajo.id != null &&
+                            trabajoViewModel.trabajoFotosSeleccionado == trabajo.id
+                        ) {
+                            if (trabajoViewModel.cargandoFotos) {
+                                CircularProgressIndicator(color = colores.textoPrincipal)
+                            }
+                            trabajoViewModel.mensajeFotos?.let { mensaje ->
+                                Text(mensaje, color = colores.textoPrincipal)
+                            }
+                            trabajoViewModel.fotografias.forEachIndexed { indice, bitmap ->
+                                Text("Fotografía ${indice + 1}", color = colores.textoPrincipal)
+                                Image(
+                                    bitmap = bitmap.asImageBitmap(),
+                                    contentDescription = "Fotografía del trabajo",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(180.dp)
+                                        .clickable {
+                                            fotoAmpliada = bitmap
+                                        },
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
                         }
 
                         SelectorEstadoTrabajo(

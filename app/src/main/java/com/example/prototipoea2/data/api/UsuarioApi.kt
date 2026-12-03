@@ -21,6 +21,11 @@ interface UsuarioApi {
     suspend fun listarUsuarios(
         @Header("Authorization") autorizacion: String
     ): List<UsuarioMostrarModel>
+    @GET("usuarios/{id}")
+    suspend fun obtenerUsuario(
+        @Header("Authorization") autorizacion: String,
+        @Path("id") id: Long
+    ): UsuarioMostrarModel
     @PUT("usuarios/{id}")
     suspend fun editarUsuario(
         @Header("Authorization") autorizacion: String,

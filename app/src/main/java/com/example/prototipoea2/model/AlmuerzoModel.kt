@@ -13,5 +13,6 @@ data class AlmuerzoModel (
     @Transient
     val mensaje: String? = null,
     val id: Long? = null,
-    val idEmpleado: Long? = null
+    val idEmpleado: Long? = null,
+    val fecha: String? = null
 )

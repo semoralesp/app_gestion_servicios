@@ -1,36 +1,30 @@
 package com.example.prototipoea2.ui.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.prototipoea2.ui.components.Footer
-import com.example.prototipoea2.ui.components.Header
+import com.example.prototipoea2.ui.components.BotonPrincipal
+import com.example.prototipoea2.ui.components.PantallaBase
 import com.example.prototipoea2.ui.components.TarjetaFormulario
-import com.example.prototipoea2.ui.theme.BotonOscuro
-import com.example.prototipoea2.ui.theme.FondoPantalla
+import com.example.prototipoea2.ui.theme.LocalColoresApp
 import com.example.prototipoea2.ui.viewmodel.ProfileViewModel
 
 @Composable
@@ -43,122 +37,114 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.uiState
-    LaunchedEffect(idEmpleado) { viewModel.loadProfile(idEmpleado) }
-    Scaffold(
-        topBar = { Header("MI PERFIL") },
-        bottomBar = { Footer() }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(FondoPantalla)
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            TarjetaFormulario {
-                Text(
-                    text = "Datos personales",
-                    style = MaterialTheme.typography.headlineSmall
-                )
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val colores = LocalColoresApp.current
 
-                Spacer(modifier = Modifier.height(8.dp))
+    LaunchedEffect(idEmpleado) {
+        viewModel.loadProfile(idEmpleado)
+    }
 
-                ProfileData("RUT", state.rut)
-                ProfileData("Teléfono", state.telefono)
-                ProfileData("Nombre", state.nombre)
-                ProfileData("Apellidos", state.apellidos)
-                ProfileData("Correo electrónico", state.email)
+    DisposableEffect(lifecycleOwner, idEmpleado) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadProfile(idEmpleado)
             }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
-            TarjetaFormulario {
-                Text(
-                    text = "Resumen de trabajos",
-                    style = MaterialTheme.typography.headlineSmall
-                )
+    PantallaBase(tituloHeader = "MI PERFIL") {
+        TarjetaFormulario {
+            Text(
+                text = "Datos personales",
+                style = MaterialTheme.typography.headlineSmall,
+                color = colores.textoPrincipal
+            )
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ProfileData("RUT", state.rut)
+            ProfileData("Teléfono", state.telefono)
+            ProfileData("Nombre", state.nombre)
+            ProfileData("Apellidos", state.apellidos)
+            ProfileData("Correo electrónico", state.email)
+        }
+
+        TarjetaFormulario {
+            Text(
+                text = "Resumen de trabajos",
+                style = MaterialTheme.typography.headlineSmall,
+                color = colores.textoPrincipal
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = colores.azulFondo)
                 ) {
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F4FF))
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "Realizados",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color.DarkGray
-                            )
-                            Text(
-                                text = state.trabajosRealizados.toString(),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = Color(0xFF3B5BDB)
-                            )
-                        }
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Realizados",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colores.textoSecundario
+                        )
+                        Text(
+                            text = state.trabajosRealizados.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = colores.azulTexto
+                        )
                     }
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FFF4))
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "En proceso",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color.DarkGray
-                            )
-                            Text(
-                                text = state.trabajosEnProceso.toString(),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = Color(0xFF0CA678)
-                            )
-                        }
+                }
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = colores.verdeFondo)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "En proceso",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colores.textoSecundario
+                        )
+                        Text(
+                            text = state.trabajosEnProceso.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = colores.verdeTexto
+                        )
                     }
                 }
             }
-
-            Button(
-                onClick = onNavigateToGestionTrabajo,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
-            ) {
-                Text("Gestionar Trabajos", color = Color.White)
-            }
-
-            Button(
-                onClick = onNavigateToHorario,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
-            ) {
-                Text(text = "Registrar horario", color = Color.White)
-            }
-
-            Button(
-                onClick = onNavigateToGastoAlmuerzo,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BotonOscuro)
-            ) {
-                Text("Gastos de Almuerzo", color = Color.White)
-            }
-
-            Button(
-                onClick = onNavigateToLogin,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
-            ) {
-                Text("Volver al inicio de sesión", color = Color.White)
-            }
         }
+
+        BotonPrincipal(
+            texto = "Mis Trabajos",
+            onClick = onNavigateToGestionTrabajo
+        )
+
+        BotonPrincipal(
+            texto = "Registrar horario",
+            onClick = onNavigateToHorario
+        )
+
+        BotonPrincipal(
+            texto = "Gastos de Almuerzo",
+            onClick = onNavigateToGastoAlmuerzo
+        )
+
+        BotonPrincipal(
+            texto = "Volver al inicio de sesión",
+            onClick = onNavigateToLogin,
+            secundario = true
+        )
     }
 }
 
@@ -167,15 +153,18 @@ private fun ProfileData(
     label: String,
     value: String
 ) {
+    val colores = LocalColoresApp.current
+
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = Color.Gray
+            color = colores.textoSecundario
         )
         Text(
             text = value.ifBlank { "No disponible" },
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = colores.textoPrincipal
         )
     }
     Spacer(modifier = Modifier.height(8.dp))
